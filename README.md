@@ -1,9 +1,9 @@
 # No Cloud, However Clumpy, Can Reflect More Diffuse Light Than Its Average Optical Depth Allows
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v1` (2026-12-26)  
+**Version:** `v2` (2026-12-26)  
 **Permanent record:** https://mathpreprints.org/GFTHW.LSSNX  
-**Preprint (Zenodo, v1):** https://doi.org/10.5281/zenodo.25648887  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25665250  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25648886
 
 ## Abstract
@@ -20,18 +20,24 @@ The numerical comparisons, the 58 test cases and the control cases with an obliq
 
 Lean 4 source: https://github.com/david44hello/paper_clumpy_cloud_light_bounds/tree/main/lean
 
+Theorem numbers as in version 2 of the paper.
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_clumpy_cloud_light_bounds/
+
 ## Contents
 
-- `paper/clumpy_cloud_light_bounds_v1.pdf`: the paper (v1, 38 pages).
-- `paper/clumpy_cloud_light_bounds_v1.tex`: its LaTeX source.
+- `paper/clumpy_cloud_light_bounds_v2.pdf`: the paper (v2, 38 pages).
+- `paper/clumpy_cloud_light_bounds_v2.tex`: its LaTeX source.
 - `paper/fig1_slab_anisotropy_voids.pdf, paper/fig2_bond_albedo_planets.pdf, paper/fig3_spherical_nongray.pdf, paper/fig4_schwarzschild_gr_control.pdf`: the figures.
-- `lean/`: the Lean 4 proofs and their verification instructions.
+- `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
+
+Earlier versions remain available at their tags.
 
 ## License
 
 - The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. Apache License, Version 2.0. See [NOTICE](NOTICE) for the contributions from Tau Ceti.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now, and for the files of other public libraries in `lean/` their authors, see `NOTICE`. Apache License, Version 2.0.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
