@@ -1,0 +1,130 @@
+paper_claim	paper_section	lean_declaration	scope_class	scope_notes	comparator
+Section 2.1, C^1 functions in the transport space of the slab	Section 2	RadiativeBounds.slab_smooth_mem_W2	PROVED	Horizontally periodic functions that are C^1 up to the boundary are members. The weak derivative is the ordinary derivative along the rays, and the traces are the boundary values. This is Green's identity for two such functions.	yes
+Section 2.1, C^1 functions in the transport space of the half-space	Section 2	RadiativeBounds.halfSpace_smooth_mem_W2	PROVED	The same for the half-space: horizontally periodic functions that are C^1 up to the boundary and vanish at large heights.	yes
+Section 2.1, C^1 functions in the transport space of the flat shell	Section 2	RadiativeBounds.flatShell_smooth_mem_W2	PROVED	Functions that are C^1 up to the boundary are members, with the ordinary derivative along the rays and with their boundary values.	yes
+Section 2.1 (square roots of the collision operators)	Section 2	RadiativeBounds.existsUnique_collisionSqrt	PROVED	The positive square root of K on L2 exists and is unique, for every s-finite measure on positions times the normalized measure on directions. On even functions it is K_+^(1/2), on odd functions K_-^(1/2).	yes
+Section 2.1 (square roots and parity)	Section 2	RadiativeBounds.IsCollisionSqrt.parity_comm	PROVED	The square root commutes with the parity involution. The same measures.	yes
+Lemma 1 (1), dissipation identity	Section 2	RadiativeBounds.lemma1_dissipation	PROVED	Every bounded measurable medium in a slab, every admissible solution with incoming intensities 1 and 0.	yes
+Lemma 1 (2), dual lower bound	Section 2	RadiativeBounds.lemma1_dual	PROVED	Every odd trial function with odd traces whose streaming derivative is K_+^(1/2) q with q even and square integrable. No division by the extinction.	yes
+Lemma 1 (3), primal upper bound	Section 2	RadiativeBounds.lemma1_primal	PROVED	Every even trial function with even traces whose streaming derivative is K_-^(1/2) r with r odd and square integrable. No division by the extinction.	yes
+Lemma 1 (2) and (3), the traces of even and odd functions	Section 2	RadiativeBounds.lemma1_trace_parity	PROVED	Every function in the transport space of the slab. So the conditions on the traces of the trial functions follow from their parity.	yes
+Lemma 1 (3), witness for isotropic trial functions	Section 2	RadiativeBounds.lemma1_primal_witness	PROVED	Trial functions with a square integrable gradient that vanishes almost everywhere where chi_tr = 0, and finite weighted energy.	yes
+Section 2.1 (flux conservation)	Section 2	RadiativeBounds.slab_flux_conservation	PROVED	T + A = 1 for conservative media in the slab.	yes
+Section 2.1 (flux fractions)	Section 2	RadiativeBounds.slab_flux_bounds	PROVED	The flux fractions of a slab lie between 0 and 1, and A + T <= 1.	yes
+Section 2.1 (positivity in the slab)	Section 2	RadiativeBounds.slab_positivity_of_nonneg_data	PROVED	Arbitrary non-negative incoming data. The solution is non-negative almost everywhere in the slab, and so are its traces on both faces.	yes
+Section 2.1 (outgoing traces in curved shells)	Section 2	RadiativeBounds.shell_outgoing_nonneg_of_nonneg_data	PROVED	For non-negative incoming intensities the traces on both spheres are non-negative, in every static spherically symmetric metric with positive C^2 functions, also with trapped null geodesics.	yes
+Section 2.1 (interior positivity in non-trapping shells)	Section 2	RadiativeBounds.nonTrapping_positivity	PROVED	Arbitrary non-negative incoming data, for metrics whose function r/N(r) does not increase up to some radius and does not decrease after it (StaticMetric.NonTrapping). Flat space and the Schwarzschild metric with Rin > 2m are of this kind.	yes
+Section 2.1 (interior positivity in the Schwarzschild metric)	Section 2	RadiativeBounds.schwarzschild_positivity	PROVED	Rin > 2m, unit isotropic emission at r = Rin, nothing incoming at r = Rout.	yes
+Section 2.1 (interior positivity in the flat shell)	Section 2	RadiativeBounds.flatShell_positivity	PROVED	Unit isotropic emission at r = Rin, nothing incoming at r = Rout.	yes
+Theorem 1, the two forms of L	Section 3	RadiativeBounds.Lfun_eq_integral	PROVED	x > 0.	yes
+Theorem 1, tau_tr^eff >= tau_tr,H	Section 3	RadiativeBounds.tauH_le_tauEff_le_tauTr	PROVED	Also tau_tr^eff <= tau_tr.	yes
+Theorem 1, C^1 functions in H^1	Section 3	RadiativeBounds.slab_smooth_mem_H1	PROVED	Horizontally periodic C^1 functions are members of the space H^1 of the slab, with their ordinary gradient and boundary values.	yes
+Theorem 1, tau_tr^eff > 0 exactly if the admissible class is not empty	Section 3	RadiativeBounds.tauEff_pos_iff	PROVED	Every medium.	yes
+Theorem 1, the example chi_tr = x	Section 3	RadiativeBounds.linear_opacity_no_potential	PROVED	Positive on the open unit cube and almost everywhere on the periodic slab, but the admissible class is empty and tau_tr^eff = 0.	yes
+Theorem 1, sufficient condition for tau_tr^eff > 0	Section 3	RadiativeBounds.tauEff_pos_of_inclusions	PROVED	chi_tr >= chi_min > 0 outside inclusions V, given an H1 potential with trace 0 on z = 0, trace 1 on z = L and zero gradient almost everywhere on V.	yes
+Theorem 1, separated inclusions	Section 3	RadiativeBounds.tauEff_pos_of_separated	PROVED	Any family of horizontally periodic inclusions with pairwise distance at least delta > 0, each at least delta away from one of the two faces, and chi_tr >= chi_min > 0 outside them.	yes
+Theorem 1, blocks that touch only at isolated points	Section 3	RadiativeBounds.octants_tauEff_pos	PROVED	The octants (0,1/2)^3 and (1/2,1)^3 of the unit slab, periodic in the horizontal directions, with chi_tr >= chi_min > 0 outside them.	yes
+Theorem 1, blocks that touch only at isolated points, harmonic depth	Section 3	RadiativeBounds.octants_tauH_eq_zero	PROVED	The same octants with chi_tr = 0 inside them: tau_tr,H = 0.	yes
+Theorem 1, tau_tr^eff > 0 with tau_tr,H = 0	Section 3	RadiativeBounds.exists_tauH_eq_zero_tauEff_pos	PROVED	One conservative medium in the unit slab. Every layer except possibly z = 1/2 meets the vacuum in a set of positive measure.	yes
+Theorem 1 (1), P1 lower bound	Section 3	RadiativeBounds.theorem1_part1	PROVED	Every phase function, any absorption, arbitrary vacuum voids.	yes
+Theorem 1 (2), tau_* >= tau	Section 3	RadiativeBounds.tau_le_tauStar	PROVED	With equality when all odd moments of degree at least 3 are non-negative.	yes
+Theorem 1 (2), the named phase functions	Section 3	RadiativeBounds.tauStar_eq_tau_of_named	PROVED	Isotropic, Rayleigh, Eddington and forward Henyey-Greenstein scattering, also mixed from place to place.	yes
+Theorem 1 (2), Henyey-Greenstein moments	Section 3	RadiativeBounds.henyeyGreenstein_moment	PROVED	g_l = g^l for abs(g) < 1.	yes
+Theorem 1 (2), anisotropic lower bound	Section 3	RadiativeBounds.theorem1_part2	PROVED	Every phase function, any absorption, arbitrary vacuum voids. The positive denominator is part of the statement.	yes
+Theorem 1 (2), conservative isotropic scattering	Section 3	RadiativeBounds.theorem1_isotropic	PROVED	omega_0 = 1 and g_l = 0 for all l >= 1. Bounds for T and for A.	yes
+Theorem 1 (3), diffusion upper bound	Section 3	RadiativeBounds.theorem1_part3	PROVED	Conservative media. Both bounds for T and the bound for A.	yes
+Theorem 1 (4), uniform slabs	Section 3	RadiativeBounds.theorem1_uniform_depths	PROVED	tau_tr^eff = tau_tr,H = tau_tr when chi_tr does not depend on the horizontal position.	yes
+Theorem 1 (4a), expansion of L_*	Section 3	RadiativeBounds.theorem1_thin_bound	PROVED	For tau_* = tau and tau_tr = (1 - g) tau. Remainder O(tau^2 ln tau), uniform for g in [-1, 1].	yes
+Theorem 1 (4a), the expansion of L_* for media with tau_* = tau	Section 3	RadiativeBounds.theorem1_thin_medium	PROVED	With g = 1 - tau_tr/tau. Remainder O(tau^2 ln tau), uniform for all slabs and all bounded measurable media of this kind.	yes
+Theorem 1 (4), tau_tr <= 2 tau and tau_tr <= 2 tau_*	Section 3	RadiativeBounds.tauTr_le_two_mul	PROVED	Every slab and every bounded measurable medium. The step that applies the expansions of L_* to media.	yes
+Theorem 1 (4a), exact slope of T	Section 3	RadiativeBounds.theorem1_thin_exact	PROVED	p = 1 + 3 g_1 mu with |g_1| <= 1/3, conservative and horizontally uniform slabs.	yes
+Theorem 1 (4a), exact slope for isotropic scattering	Section 3	RadiativeBounds.theorem1_thin_isotropic	PROVED	Conservative and horizontally uniform slabs whose moments g_l with l >= 1 all vanish. T = 1 - tau + o(tau) as tau tends to 0.	yes
+Theorem 1 (4a), g_1 = 0 alone is not sufficient	Section 3	RadiativeBounds.theorem1_thin_P3	PROVED	p = 1 + a P_3 with 0 < a <= 1, conservative and horizontally uniform slabs. T = 1 - (1 - a/64) tau + o(tau).	yes
+Theorem 1 (4a), tau = 0	Section 3	RadiativeBounds.theorem1_vacuum	PROVED	T = 1.	yes
+Theorem 1 (4b), expansion of L_*	Section 3	RadiativeBounds.theorem1_thick_bound	PROVED	Remainder O(tau_tr^-3), for tau_tr <= 2 tau_*, which always holds for media.	yes
+Theorem 1 (4b), the expansion of L_* for every medium	Section 3	RadiativeBounds.theorem1_thick_medium	PROVED	Remainder O(tau_tr^-3) as tau_tr tends to infinity, uniform for all slabs and all bounded measurable media.	yes
+Theorem 1 (4b), diffusion law	Section 3	RadiativeBounds.theorem1_thick_exact	PROVED	Conservative slabs with horizontally uniform chi_tr and tau_tr > 0. The relative error is at most (3/2)/tau_tr.	yes
+Theorem 2, reciprocity	Section 4	RadiativeBounds.theorem2_reciprocity	PROVED	The transmittances from both sides agree.	yes
+Theorem 2 (1), absorptance ceilings	Section 4	RadiativeBounds.theorem2_part1	PROVED	Both ceilings for every pair of admissible solutions with the incoming intensities (1, 0) and (0, 1). The condition I_S >= 0 of the paper is not needed, because it always holds.	yes
+Theorem 2 (1), strictness of the exponential ceiling	Section 4	RadiativeBounds.theorem2_exp_strict	PROVED	tau_a > 0.	yes
+Theorem 2 (1), pure absorption	Section 4	RadiativeBounds.theorem2_pure_absorption	PROVED	1 - 2 E_3(x) <= 1 - exp(-2x) for x >= 0, an inequality between two functions.	yes
+Theorem 2 (1), Kirchhoff's law	Section 4	RadiativeBounds.theorem2_kirchhoff	PROVED	Isothermal slab with source chi_a B, B >= 0. The emitting solution is given explicitly.	yes
+Theorem 2 (1), small tau_a	Section 4	RadiativeBounds.theorem2_emission_asymptotic	PROVED	For B > 0 the ratio of the ceiling to 2 pi B tau_a tends to 1 as tau_a tends to 0.	yes
+Theorem 2 (2), diffusive ceiling	Section 4	RadiativeBounds.theorem2_part2_diffusive	PROVED	Layer means <chi_a> <= chi_a with a constant chi_a >= 0, and <chi_tr^-1>^-1 >= chi_H > 0, for almost every height. The condition I_S >= 0 of the paper is not needed.	yes
+Theorem 2 (2), antisymmetric bound	Section 4	RadiativeBounds.theorem2_part2_antisymmetric	PROVED	Every medium, vacuum voids included.	yes
+Theorem 2 (2), separate bounds	Section 4	RadiativeBounds.theorem2_part2_separate	PROVED	For every number that bounds the two-sided absorptance from above.	yes
+Theorem 2 (3), what the layer bounds exclude	Section 4	RadiativeBounds.LayerBounds.abs_pos	PROVED	chi_a > 0 almost everywhere.	yes
+Theorem 2 (3), chi_2,H >= chi_a,H	Section 4	RadiativeBounds.layerHarmonic_abs_le	PROVED	For the layer-harmonic means themselves. So the lower bound chi_2,H can be chosen at least as large as chi_a,H.	yes
+Theorem 2 (3), the zero floor	Section 4	RadiativeBounds.theorem2_part3_nonneg	PROVED	Every admissible half-space solution with unit isotropic illumination, for every bounded measurable medium. The layer bounds are not needed.	yes
+Theorem 2 (3), T = 0 for a half-space solution	Section 4	RadiativeBounds.theorem2_part3_zero_transmittance	PROVED	Every admissible half-space solution has a trace on each section z = H, and the upward flux of these traces tends to 0 as H tends to infinity. For every bounded measurable medium. The layer bounds are not needed.	yes
+Theorem 2 (3), half-space solutions	Section 4	RadiativeBounds.theorem2_part3_halfspace	PROVED	Every admissible half-space solution with unit isotropic illumination, under the five layer bounds, three of them with positive constants.	yes
+Theorem 2 (3), the transmittances of finite slabs tend to 0	Section 4	RadiativeBounds.theorem2_part3_transmittance	PROVED	Slabs of growing thickness from one half-space under the five layer bounds. Convergence of the reflectances is not assumed.	yes
+Theorem 2 (3), limit of finite slabs	Section 4	RadiativeBounds.theorem2_part3_limit	PROVED	The same slabs and layer bounds. The limit of the reflectances is assumed to exist, as in the paper.	yes
+Theorem 2 (3), asymptotics of both bounds	Section 4	RadiativeBounds.theorem2_part3_bounds_asymptotic	PROVED	Homogeneous half-spaces with positive opacities, which are used as the layer bounds, as chi_a/chi_tr and chi_a/(chi (1 - omega_0 g_2)) tend to 0.	yes
+Theorem 2 (3), asymptotic ratio one	Section 4	RadiativeBounds.theorem2_part3_asymptotic	PROVED	Homogeneous half-spaces: constant chi > 0, omega_0 < 1, g_1 and g_2, as (1 - omega_0)/(1 - omega_0 g_1) and (1 - omega_0)/(1 - omega_0 g_2) tend to 0. Every admissible half-space solution.	yes
+Theorem 2 (3), asymptotic ratio one for limits of slabs	Section 4	RadiativeBounds.theorem2_part3_asymptotic_limit	PROVED	The same homogeneous media and the same limit. The reflectances of the slabs are assumed to converge, as in the paper.	yes
+Theorem 2 (3), fixed non-degenerate phase functions	Section 4	RadiativeBounds.theorem2_part3_nondegenerate	PROVED	Integrable non-negative phase functions with mean one have |g_l| < 1 for l >= 1, so the two ratios tend to 0 as omega_0 -> 1.	yes
+Theorem 3 (1), lower bound	Section 5	RadiativeBounds.theorem3_part1	PROVED	Both printed forms. Every medium, vacuum voids included.	yes
+Theorem 3 (1), non-negative odd moments	Section 5	RadiativeBounds.shellChiStar_eq_mean	PROVED	chi_* is the plain mean over spheres.	yes
+Theorem 3 (1), thin-shell limit	Section 5	RadiativeBounds.theorem3_part1_thin	PROVED	Non-negative integrable profiles with the same radial depth, and Rin/Rout -> 1.	yes
+Theorem 3 (1), the thin-shell limit for media	Section 5	RadiativeBounds.theorem3_part1_thin_medium	PROVED	Flat shells with bounded measurable media whose profiles chi_*(r) have the same radial depth.	yes
+Theorem 3 (1), inverse-square winds	Section 5	RadiativeBounds.theorem3_part1_wind	PROVED	The closed form of the slant depth for 0 < b < Rin, and its limit as b -> 0+.	yes
+Theorem 3 (2), upper bound	Section 5	RadiativeBounds.theorem3_part2	PROVED	Conservative media. Also T = 1 - A.	yes
+Theorem 3 (3), effective opacity	Section 5	RadiativeBounds.theorem3_part3_opacity_exists	PROVED	Conservative slab and mean column Sigma > 0. The defining equation has exactly one solution.	yes
+Theorem 3 (3), porosity bracket	Section 5	RadiativeBounds.theorem3_part3	PROVED	Conservative slab, rho >= 0 integrable, Sigma > 0, tau_tr > 0.	yes
+Theorem 3 (3), relative form	Section 5	RadiativeBounds.theorem3_part3_relative	PROVED	The same hypotheses.	yes
+Theorem 4, measurability of the depths	Section 6	RadiativeBounds.theorem4_measurable	PROVED	Includes tau_tr^eff as a function of the frequency.	yes
+Theorem 4, convexity of L	Section 6	RadiativeBounds.Lfun_convex	PROVED	Strictly convex and strictly decreasing on [0, infinity).	yes
+Theorem 4 (1), lower half	Section 6	RadiativeBounds.theorem4_part1_lower	PROVED	Every frequency-dependent medium with coherent scattering, bounded at every frequency (exceptional frequencies can be redefined), whose coefficients are jointly measurable in frequency, position and scattering angle, with measurable T and A, and admissible solutions for almost every frequency.	yes
+Theorem 4 (1), upper half	Section 6	RadiativeBounds.theorem4_part1_upper	PROVED	The same, for media that are conservative for almost every frequency.	yes
+Theorem 4 (2), Planck-type floors	Section 6	RadiativeBounds.theorem4_part2_planck	PROVED	1 - A_bol is at least 4/(3 tau_P,tr + 9/2), and at least L(tau_P) if the scattering is isotropic for almost every frequency. The floors are 0 when the mean depth is infinite.	yes
+Theorem 4 (2), Rosseland-type ceiling	Section 6	RadiativeBounds.theorem4_part2_rosseland	PROVED	Media that are conservative for almost every frequency. The bound 4/(3 tau_R,H + 4) holds always, the simpler bound 4/(3 tau_R,H) for tau_R,H > 0.	yes
+Theorem 4 (2), order of the means	Section 6	RadiativeBounds.theorem4_part2_order	PROVED	tau_R,H is finite and at most tau_P,tr.	yes
+Theorem 5, smoothness of the Schwarzschild functions	Section 7	RadiativeBounds.schwarzschild_smooth	PROVED	On [Rin, Rout] with Rin > 2m.	yes
+Theorem 5, the infimum b_esc	Section 7	RadiativeBounds.besc_facts	PROVED	Positive, attained, and at most b_in and b_out.	yes
+Theorem 5, the three cases of b_esc	Section 7	RadiativeBounds.schwarzschild_besc	PROVED	Schwarzschild metric with Rin > 2m.	yes
+Theorem 5 (1), the derivative along null geodesics in angles	Section 7	RadiativeBounds.theorem5_operator_in_angles	PROVED	The formula in r, theta, phi, mu and alpha, for every function that is C^1 up to the boundary, where the angles are regular: sin(theta) is not 0 and abs(mu) < 1.	yes
+Theorem 5, the position part of the redshifted measure in radius and solid angle	Section 7	RadiativeBounds.theorem5_measure_in_shells	PROVED	The position part is (B r^2/N^2) dr dOmega_x, for every integrable function. The directions carry dOmega/(4 pi) by definition.	yes
+Theorem 5 (1), Green's identity for C^1 functions	Section 7	RadiativeBounds.theorem5_part1_smooth	PROVED	Functions that are C^1 up to the boundary are members of the curved transport space, with the derivative along null geodesics and with their boundary values, for every static spherically symmetric metric with positive C^2 functions.	yes
+Theorem 5 (1), Green's identity	Section 7	RadiativeBounds.theorem5_part1	PROVED	All pairs of functions in the curved transport space.	yes
+Theorem 5 (1), the printed form	Section 7	RadiativeBounds.theorem5_part1_parity	PROVED	One even and one odd function, integrals over mu > 0.	yes
+Theorem 5 (2), lower bound	Section 7	RadiativeBounds.theorem5_part2	PROVED	Every medium, vacuum voids included, every static spherically symmetric metric with positive C^2 functions.	yes
+Theorem 5 (2), vacuum	Section 7	RadiativeBounds.theorem5_part2_vacuum	PROVED	The bound becomes (b_esc/b_in)^2.	yes
+Theorem 5 (2), escape cone	Section 7	RadiativeBounds.escape_cone_fraction	PROVED	sin^2 of the half-angle arcsin(b_esc/b_in) as the flux-weighted fraction of the cone.	yes
+Theorem 5 (2), solid angle	Section 7	RadiativeBounds.cone_solid_angle	PROVED	The unweighted fraction (1 - cos theta)/2, for theta in [0, pi].	yes
+Theorem 5 (2), vacuum fraction in the Schwarzschild metric	Section 7	RadiativeBounds.schwarzschild_vacuum_fraction	PROVED	All three cases, for Rin > 2m.	yes
+Theorem 5 (3), upper bound	Section 7	RadiativeBounds.theorem5_part3	PROVED	Conservative media. Also T = 1 - A.	yes
+Theorem 5 (3), N^2 B in the Schwarzschild metric	Section 7	RadiativeBounds.schwarzschild_N_sq_B	PROVED	sqrt(1 - 2m/r) for r in [Rin, Rout], with Rin > 2m.	yes
+Theorem 5 (4), ceiling as printed	Section 7	RadiativeBounds.theorem5_part4	PROVED	For solutions with 0 <= I <= 1.	yes
+Theorem 5 (4), ceiling for every admissible solution	Section 7	RadiativeBounds.theorem5_part4_unconditional	PROVED	Without the condition 0 <= I <= 1 of the paper.	yes
+Theorem 5 (4), equality in vacuum	Section 7	RadiativeBounds.theorem5_part4_vacuum_unconditional	PROVED	Without the condition 0 <= I <= 1 of the paper.	yes
+Theorem 5 (4), combined ceiling	Section 7	RadiativeBounds.theorem5_combined_unconditional	PROVED	Conservative media, without the condition 0 <= I <= 1 of the paper.	yes
+Existence in the slab	not in the paper	RadiativeBounds.slab_solution_exists	PROVED	Constant incoming intensities in [0, 1]. The solution has values in [0, 1]. The paper assumes an admissible solution.	yes
+Uniqueness in the slab	not in the paper	RadiativeBounds.slab_solution_unique	PROVED	Two solutions with the same constant incoming intensities agree almost everywhere.	yes
+Maximum principle in the slab	not in the paper	RadiativeBounds.slab_maximum_principle	PROVED	Values in [0, 1] for constant incoming intensities in [0, 1].	yes
+Existence for the pair of problems of Theorem 2	not in the paper	RadiativeBounds.slabPair_nonempty	PROVED	The paper assumes an admissible solution.	yes
+Existence in the half-space	not in the paper	RadiativeBounds.halfSpace_solution_exists	PROVED	The paper assumes an admissible solution. Proved for chi_a >= kappa > 0.	yes
+Existence in the flat shell	not in the paper	RadiativeBounds.flatShell_solution_exists	PROVED	The paper assumes an admissible solution.	yes
+Uniqueness in the flat shell	not in the paper	RadiativeBounds.flatShell_solution_unique	PROVED	Two solutions agree almost everywhere.	yes
+Existence in the curved shell	not in the paper	RadiativeBounds.shell_solution_exists	PROVED	The paper assumes an admissible solution. Also with trapped null geodesics, with values in [0, 1].	yes
+Flux fractions of a curved shell do not depend on the solution	not in the paper	RadiativeBounds.shell_fractions_unique	PROVED	Also with trapped null geodesics.	yes
+Maximum principle in non-trapping shells	not in the paper	RadiativeBounds.nonTrapping_maximum_principle	PROVED	Values in [0, 1] for unit emission of the inner sphere and nothing incoming from outside, for metrics as in nonTrapping_positivity.	yes
+Uniqueness in non-trapping shells	not in the paper	RadiativeBounds.nonTrapping_solution_unique	PROVED	Two solutions agree almost everywhere, for metrics as in nonTrapping_positivity.	yes
+A frequency-dependent slab as in Theorem 4 exists	not in the paper	RadiativeBounds.spectralSlab_exists	PROVED	The coefficients are jointly measurable. The example has the same medium at all frequencies.	yes
+Section 1, slabs with open channels	Section 1		NOT_FORMALIZED	The remark that T stays above the fraction of the light that crosses the slab unobstructed.	no
+Section 2.1, g_l tends to 0 as l grows	Section 2		NOT_FORMALIZED	A remark with the Riemann-Lebesgue lemma. No Lean statement needs it.	no
+Section 2.1, scattering and the square roots of the collision operators on spherical harmonics	Section 2		NOT_FORMALIZED	The eigenspaces of scattering, and multiplication by the root of the eigenvalue in each degree. Existence, uniqueness and parity of the square root of the collision operator are proved.	no
+Theorem 1, blocks that touch only at isolated points, in general	Section 3		NOT_FORMALIZED	That tau_tr^eff is positive. It is proved for the two octants.	no
+Theorem 2 (1), mean chord length 2L	Section 4		NOT_FORMALIZED	A remark on the meaning of the bound.	no
+Theorem 2 (3), Chandrasekhar's H-function	Section 4		NOT_FORMALIZED	The comparison with the classical formula. The asymptotic law itself is proved.	no
+Section 2.1, what non-trapping means	Section 2		NOT_FORMALIZED	Lean uses the condition that r/N(r) does not increase up to some radius and does not decrease after it. That it says the same as the paper's condition, that almost every null geodesic reaches the boundary, is not proved.	no
+Section 3, the thin-slab slope for higher odd moments	Section 3		NOT_FORMALIZED	The general formula in the proof of Theorem 1 (4a). The slope is proved for 1 + 3 g_1 mu, for isotropic scattering and for 1 + a P_3 with 0 < a <= 1.	no
+Section 4, the rate at which T tends to 0	Section 4		NOT_FORMALIZED	The explicit bound 2/sqrt(3 L chi_tr,H) in the proof. The limit itself is proved.	no
+Section 3, the Milne constant	Section 3		NOT_FORMALIZED	The comparison with the classical constant for thick slabs.	no
+Theorem 4, Planck and Rosseland weights	Section 6		NOT_FORMALIZED	Examples of weights. The theorem holds for every measurable non-negative weight with integral one over the positive frequencies.	no
+Theorem 5, the transfer equation at fixed energy	Section 7		NOT_FORMALIZED	Lean starts from this equation, with the geodesic derivative and the redshifted measure given by explicit formulas in the position and the direction. Lean proves that the derivative is the formula of the paper where the angles are regular, and that the position part of the measure is (B r^2/N^2) dr dOmega_x. They are not derived from the metric.	no
+Theorem 5, the rays of the escape cone and Synge's critical angle	Section 7		NOT_FORMALIZED	That exactly the null geodesics in the cone escape, and the comparison with the angle in the cited work. The fraction of the cone with half-angle arcsin(b_esc/b_in) is proved.	no
+Section 2.1, negative solutions on trapped null geodesics	Section 2		NOT_FORMALIZED	A remark on what can happen without the maximum principle.	no
+Section 10, light from one direction	Section 10		NOT_FORMALIZED	The lower bound exp(-tau/cos theta_0) for the transmittance of an oblique beam.	no
+Appendix, bounds from the energy of the octant potential	Appendix		NOT_FORMALIZED	The ceiling 1 - m^2/(q + E/tau_tr) for T and the lower bound 4 tau_tr/(3 (E + 2)) for tau_eff, with their numerical values. That tau_eff is positive for the octants is proved.	no
+Numerical and observational sections	Sections 8, 9 and the appendix		NOT_FORMALIZED	Computations, tables, figures, observations and the oblique-beam control cases.	no

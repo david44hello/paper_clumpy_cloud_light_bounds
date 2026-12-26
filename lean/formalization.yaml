@@ -1,0 +1,628 @@
+version: v0.4
+project:
+  name: >-
+    Bounds for steady three-dimensional radiative transfer in clumpy slabs, half-spaces and spherical shells (Lemma 1 and Theorems 1 to 5)
+  description: >-
+    The steady transfer equation for bounded measurable media with coherent scattering. The
+    extinction may vanish on sets of positive measure (vacuum voids), except in the diffusive ceiling
+    of Theorem 2 (2), in Theorem 2 (3) apart from the zero floor and the zero transmittance of half-space
+    solutions, and in the
+    existence of half-space solutions. An admissible solution is
+    square integrable, with a square integrable weak derivative along the rays and square integrable
+    traces, all defined by testing with C^1 functions. The test functions are horizontally periodic in
+    slabs and half-spaces, and they vanish at large heights in half-spaces. They belong to the space,
+    with their ordinary derivatives and boundary values. The illumination is isotropic with intensity one: in
+    a slab from z = 0 with nothing incoming at z = L (in Theorem 2 also the opposite problem), in a
+    half-space from z = 0, and in shells from the inner sphere with nothing incoming from outside. Slab
+    fluxes are divided by pi, shell fluxes by the emitted flux, in curved shells with the weight
+    r^2/N(r)^2. Depths are horizontal averages of vertical columns. tau_eff is the inverse of the
+    infimum of the energy per unit horizontal area. No result of the literature is assumed.
+    Lemma 1: the dissipation identity, and the dual and primal inequalities for slabs with voids.
+    Theorem 1, horizontally periodic slabs, with transmittance T and reflectance A. Part (1):
+    1 - A >= 4/(3 tau_tr + 9/2). Part (2): 1 - A >= L_*(tau_*, tau_tr) for every phase function and
+    any absorption, with a positive denominator, and for conservative isotropic scattering
+    T >= L(tau) and A <= 1 - L(tau) with L(0) = 1 and L(x) = 1 - x + (x^2/2) ln(1 + 2/x) for x > 0. Part (3): for
+    conservative media T <= 4/(3 tau_eff + 4) <= 4/(3 tau_H + 4) and
+    A >= 3 tau_eff/(3 tau_eff + 4), where tau_eff is the homogenized diffusion resistance and tau_H
+    the layer-harmonic depth. Two examples of vacuum inclusions with tau_eff > 0, if
+    chi_tr >= chi_min > 0 outside them: periodic inclusions at least a distance delta > 0 apart, where
+    all periodic copies of one inclusion count as one, each at least delta away from one of the two
+    faces, and two octants of the unit slab that
+    touch only at isolated points, with tau_H = 0. Part (4): the expansion of L_*
+    for thin media with tau_* = tau and for thick media, the slope of T for thin uniform conservative slabs with the phase function
+    1 + 3 g_1 mu, isotropic scattering or 1 + a P_3 (0 < a <= 1), and the diffusion law for thick conservative slabs
+    with horizontally uniform chi_tr.
+    Theorem 2, the two hemispherical problems of a slab. Reciprocity. Part (1): the absorptance
+    averaged over both sides is at most 1 - exp(-2 tau_a), which is at most
+    min(1, 2 tau_a/(1 + tau_a)), and Kirchhoff's law for an isothermal slab. Part (2): the diffusive
+    ceiling, the antisymmetric bound 1 - R + T >= 2 L_*(tau_*, tau_tr) with R averaged over both sides,
+    and separate bounds for T and R. Part (3): the two-sided bound for the Bond albedo
+    of a half-space under bounds on its layer means, which exclude voids, its zero floor without them, T = 0 for
+    half-space solutions (the upward flux through z = H tends to 0), and the asymptotic law for
+    homogeneous half-spaces.
+    Theorem 3, flat spherical shells with unit isotropic emission at the inner sphere: the lower bound
+    along rays, the upper bound for conservative media, and the bracket for the effective opacity of a
+    porous conservative slab with tau_tr > 0.
+    Theorem 4, frequency-dependent slabs with coherent scattering, jointly measurable coefficients,
+    a normalized weight, and a transmittance and reflectance that are measurable in the frequency: the lower
+    half of the frequency-integrated bounds, the upper half for conservative media, Planck-type floors
+    for 1 - A (L(tau_P) for isotropic scattering), and a Rosseland-type ceiling for conservative media.
+    Theorem 5, spherical shells in static spherically symmetric spacetimes with positive C^2 metric
+    functions, with unit isotropic emission at the inner sphere. Part (1): the operator in
+    regular angular coordinates, the position measure in radius and solid angle, and Green's identity for the derivative along null geodesics, for C^1 functions and for any two functions of the curved transport space. Part (2): a
+    lower bound for the light that does not return, along curved rays, and the vacuum fraction
+    (b_esc/b_in)^2 of the Schwarzschild metric in its three cases. Part (3): for conservative scattering T = 1 - A, and T is at most 1 and at
+    most a diffusive bound. Part (4): every admissible solution has escaped fraction at most
+    (b_esc/b_in)^2, with equality in vacuum.
+    Admissible solutions exist: in slabs for constant incoming intensities in [0, 1], in flat and
+    curved shells, also when null geodesics are trapped, and in half-spaces whose absorption
+    coefficient is bounded below by a positive constant.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, math.AP, astro-ph.SR]
+  msc2020: [85A25, 35Q20, 35A15, 86A10]
+sources:
+- title: "No Cloud, However Clumpy, Can Reflect More Diffuse Light Than Its Average Optical Depth Allows"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25648886"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25648886
+  relationship: formalizes
+  note: >-
+    Preprint. This concept DOI stands for all versions. Theorem numbers follow version 1. All
+    theorems of the claim map are compared.
+- title: "A mixed variational framework for the radiative transfer equation"
+  authors: [Herbert Egger, Matthias Schlottbom]
+  id: "10.1142/s021820251150014x"
+  type: paper
+  location: https://doi.org/10.1142/s021820251150014x
+  relationship: background
+  note: >-
+    Background for the transport space with square integrable traces and the even-odd splitting.
+    Nothing is assumed from it.
+- title: "The escape of photons from gravitationally intense stars"
+  authors: [J. L. Synge]
+  id: "10.1093/mnras/131.3.463"
+  type: paper
+  location: https://doi.org/10.1093/mnras/131.3.463
+  relationship: background
+  note: >-
+    Background for the escape cone of the Schwarzschild metric, the vacuum value in Theorem 5.
+    Nothing is assumed from it.
+related_formalizations:
+- id: https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8
+  relationship: builds-on
+  note: >-
+    Tau Ceti by the Tau Ceti contributors, Apache License 2.0. This is the version that
+    google-deepmind/formal-papers uses at commit da9b15ab8c97. The 12 files in RadiativeBounds/Support/TauCeti are shortened copies on
+    ordinary differential equations and the inverse function theorem. They are used for the flow of
+    null geodesics. None of their definitions stands in a compared statement.
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Bounds for steady three-dimensional radiative transfer in clumpy slabs, half-spaces and spherical shells (Lemma 1 and Theorems 1 to 5)
+  abstract: >-
+    Machine-checked proofs of explicit bounds for the steady three-dimensional radiative transfer
+    equation with coherent scattering and bounded measurable coefficients. Vacuum voids are allowed, except in the diffusive
+    ceiling of Theorem 2 (2), in Theorem 2 (3) apart from the zero floor and the zero transmittance of
+    half-space solutions, and
+    in the existence of half-space solutions. A horizontally
+    periodic, conservative, isotropically scattering slab of mean optical depth tau transmits at least
+    1 - tau + (tau^2/2) ln(1 + 2/tau) of isotropic light (1 at tau = 0). With absorption, and with isotropic light on
+    each side in turn, the absorptance averaged
+    over both sides is at most 1 - exp(-2 tau_a). In shells of static
+    spherically symmetric spacetimes with positive C^2 metric functions no medium without internal sources lets a larger fraction of the light escape that the
+    inner sphere emits isotropically than vacuum does. Admissible solutions exist in all slabs and
+    shells, and in half-spaces whose absorption coefficient is bounded below by a positive constant. The proofs assume no result of the literature. Green's identity for the
+    transport spaces, in curved shells also with trapped null geodesics, is proved.
+status:
+  scope: >-
+    The 112 compared theorems are all theorems of the claim map: 100 for claims of the
+    paper and the facts behind its definitions, among them the bounds, identities and limits of Lemma 1 and of Theorems 1 to 5, and 12
+    further results, among them the existence of admissible solutions.
+    Not formalized are the positivity of tau_eff for vacuum blocks in general that touch only at isolated
+    points (it is proved for two octants), the remark on mean chord lengths, the comparison with
+    Chandrasekhar's H-function, the Planck and Rosseland weights as examples, the derivation of the
+    transfer equation at fixed photon energy from the metric, the remarks of Section 2 on g_l -> 0, on
+    the eigenspaces of scattering and the square roots on them and on negative solutions on trapped
+    geodesics, the remarks on open channels, on the rays of the escape cone and Synge's angle, on the
+    Milne constant and on an oblique beam, the equivalence of the two descriptions of non-trapping, the
+    thin-slab slope for general higher odd moments, the rate at which T tends to 0 for growing thickness, the two bounds from the energy of the
+    octant potential in the appendix, and all numerical and observational parts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    A member of a transport space is a function together with its weak derivative and its traces, all
+    defined by testing with functions that are C^1 up to the boundary, horizontally periodic in slabs
+    and half-spaces, and zero at large heights in half-spaces. The test functions belong to the space,
+    with their ordinary derivatives and boundary values. The derivative along null geodesics and the
+    redshifted measure are defined by explicit formulas in the position and the direction.
+    Lean proves that the operator is the formula of the paper where the angles are regular, and that the
+    position part of the measure is (B r^2/N^2) dr dOmega_x. Theorem 5 (4) is proved without the
+    printed condition 0 <= I <= 1, which is not needed, and the ceilings in Theorem 2 (1) and (2)
+    without the printed condition that the symmetric solution is non-negative, which always holds.
+    Theorem 2 (3) says that the bounds on the layer means automatically give chi_2,H >= chi_a,H. Lean
+    proves this for the harmonic means, so the constants can be chosen like that.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: RadiativeBounds
+  statements:
+  - source: "Section 2.1, C^1 functions in the transport space of the slab. Horizontally periodic functions that are C^1 up to the boundary are members. The weak derivative is the ordinary derivative along the rays, and the traces are the boundary values. This is Green's identity for two such functions."
+    lean: RadiativeBounds.slab_smooth_mem_W2
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1, C^1 functions in the transport space of the half-space. The same for the half-space: horizontally periodic functions that are C^1 up to the boundary and vanish at large heights."
+    lean: RadiativeBounds.halfSpace_smooth_mem_W2
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1, C^1 functions in the transport space of the flat shell. Functions that are C^1 up to the boundary are members, with the ordinary derivative along the rays and with their boundary values."
+    lean: RadiativeBounds.flatShell_smooth_mem_W2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (1), Green's identity for C^1 functions. Functions that are C^1 up to the boundary are members of the curved transport space, with the derivative along null geodesics and with their boundary values, for every static spherically symmetric metric with positive C^2 functions."
+    lean: RadiativeBounds.theorem5_part1_smooth
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, C^1 functions in H^1. Horizontally periodic C^1 functions are members of the space H^1 of the slab, with their ordinary gradient and boundary values."
+    lean: RadiativeBounds.slab_smooth_mem_H1
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1 (square roots of the collision operators). The positive square root of K on L2 exists and is unique, for every s-finite measure on positions times the normalized measure on directions. On even functions it is K_+^(1/2), on odd functions K_-^(1/2)."
+    lean: RadiativeBounds.existsUnique_collisionSqrt
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1 (square roots and parity). The square root commutes with the parity involution. The same measures."
+    lean: RadiativeBounds.IsCollisionSqrt.parity_comm
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 1 (1), dissipation identity. Every bounded measurable medium in a slab, every admissible solution with incoming intensities 1 and 0."
+    lean: RadiativeBounds.lemma1_dissipation
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 1 (2), dual lower bound. Every odd trial function with odd traces whose streaming derivative is K_+^(1/2) q with q even and square integrable. No division by the extinction."
+    lean: RadiativeBounds.lemma1_dual
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 1 (3), primal upper bound. Every even trial function with even traces whose streaming derivative is K_-^(1/2) r with r odd and square integrable. No division by the extinction."
+    lean: RadiativeBounds.lemma1_primal
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 1 (2) and (3), the traces of even and odd functions. Every function in the transport space of the slab. So the conditions on the traces of the trial functions follow from their parity."
+    lean: RadiativeBounds.lemma1_trace_parity
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1 (flux conservation). T + A = 1 for conservative media in the slab."
+    lean: RadiativeBounds.slab_flux_conservation
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1 (flux fractions). The flux fractions of a slab lie between 0 and 1, and A + T <= 1."
+    lean: RadiativeBounds.slab_flux_bounds
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1 (interior positivity in the flat shell). Unit isotropic emission at r = Rin, nothing incoming at r = Rout."
+    lean: RadiativeBounds.flatShell_positivity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, the two forms of L. x > 0."
+    lean: RadiativeBounds.Lfun_eq_integral
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (1), Section 3. Every slab, every bounded measurable medium and every admissible solution with unit isotropic illumination of z = 0: 1 - A >= 4/(3 tau_tr + 9/2)."
+    lean: RadiativeBounds.theorem1_part1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (2), Section 3. The same hypotheses: the denominator of L_*(tau_*, tau_tr) is positive, and 1 - A >= L_*(tau_*, tau_tr)."
+    lean: RadiativeBounds.theorem1_part2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (2), tau_* >= tau. With equality when all odd moments of degree at least 3 are non-negative."
+    lean: RadiativeBounds.tau_le_tauStar
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (2), Section 3, conservative isotropic scattering (omega_0 = 1, g_l = 0 for all l >= 1): T >= L(tau) and A <= 1 - L(tau)."
+    lean: RadiativeBounds.theorem1_isotropic
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, tau_tr^eff >= tau_tr,H. Also tau_tr^eff <= tau_tr."
+    lean: RadiativeBounds.tauH_le_tauEff_le_tauTr
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, tau_tr^eff > 0 exactly if the admissible class is not empty. Every medium."
+    lean: RadiativeBounds.tauEff_pos_iff
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (3), Section 3. Conservative media: T <= 4/(3 tau_eff + 4) <= 4/(3 tau_H + 4) and A >= 3 tau_eff/(3 tau_eff + 4)."
+    lean: RadiativeBounds.theorem1_part3
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4), uniform slabs. tau_tr^eff = tau_tr,H = tau_tr when chi_tr does not depend on the horizontal position."
+    lean: RadiativeBounds.theorem1_uniform_depths
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4a), Section 3. L_*(tau, (1 - g) tau) = 1 - (1 - 3g/4) tau + O(tau^2 ln tau) as tau tends to 0, uniformly for g in [-1, 1]."
+    lean: RadiativeBounds.theorem1_thin_bound
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4a), Section 3. Horizontally uniform conservative slabs with p = 1 + 3 g_1 mu and abs(g_1) <= 1/3: T = 1 - (1 - 3 g_1/4) tau + o(tau) as tau tends to 0."
+    lean: RadiativeBounds.theorem1_thin_exact
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4a), exact slope for isotropic scattering. Conservative and horizontally uniform slabs whose moments g_l with l >= 1 all vanish. T = 1 - tau + o(tau) as tau tends to 0."
+    lean: RadiativeBounds.theorem1_thin_isotropic
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4a), Section 3. Horizontally uniform conservative slabs with p = 1 + a P_3(mu) and 0 < a <= 1, for sufficiently small tau: g_1 = 0, tau_* = tau_tr = tau, and T = 1 - (1 - a/64) tau + o(tau). So g_1 = 0 alone is not sufficient."
+    lean: RadiativeBounds.theorem1_thin_P3
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4a), tau = 0. T = 1."
+    lean: RadiativeBounds.theorem1_vacuum
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4b), Section 3. L_*(tau_*, tau_tr) = 4/(3 tau_tr + 9/2) + O(tau_tr^-3) as tau_tr tends to infinity, for tau_tr <= 2 tau_*."
+    lean: RadiativeBounds.theorem1_thick_bound
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4), tau_tr <= 2 tau and tau_tr <= 2 tau_*. Every slab and every bounded measurable medium. The step that applies the expansions of L_* to media."
+    lean: RadiativeBounds.tauTr_le_two_mul
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4a), the expansion of L_* for media with tau_* = tau. With g = 1 - tau_tr/tau. Remainder O(tau^2 ln tau), uniform for all slabs and all bounded measurable media of this kind."
+    lean: RadiativeBounds.theorem1_thin_medium
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4b), the expansion of L_* for every medium. Remainder O(tau_tr^-3) as tau_tr tends to infinity, uniform for all slabs and all bounded measurable media."
+    lean: RadiativeBounds.theorem1_thick_medium
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (4b), Section 3. Conservative slabs with horizontally uniform chi_tr and tau_tr > 0: the relative error of T = 4/(3 tau_tr) is at most (3/2)/tau_tr."
+    lean: RadiativeBounds.theorem1_thick_exact
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 1 (3), witness for isotropic trial functions. Trial functions with a square integrable gradient that vanishes almost everywhere where chi_tr = 0, and finite weighted energy."
+    lean: RadiativeBounds.lemma1_primal_witness
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, the example chi_tr = x. Positive on the open unit cube and almost everywhere on the periodic slab, but the admissible class is empty and tau_tr^eff = 0."
+    lean: RadiativeBounds.linear_opacity_no_potential
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, sufficient condition for tau_tr^eff > 0. chi_tr >= chi_min > 0 outside inclusions V, given an H1 potential with trace 0 on z = 0, trace 1 on z = L and zero gradient almost everywhere on V."
+    lean: RadiativeBounds.tauEff_pos_of_inclusions
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, Section 3, remark after the definition of the homogenized resistance. In the unit slab there is a conservative medium with chi_tr = 0 on a set of positive measure in every layer except possibly z = 1/2, with tau_H = 0 and tau_eff > 0."
+    lean: RadiativeBounds.exists_tauH_eq_zero_tauEff_pos
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (2), Henyey-Greenstein moments. g_l = g^l for abs(g) < 1."
+    lean: RadiativeBounds.henyeyGreenstein_moment
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1 (2), the named phase functions. Isotropic, Rayleigh, Eddington and forward Henyey-Greenstein scattering, also mixed from place to place."
+    lean: RadiativeBounds.tauStar_eq_tau_of_named
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, separated inclusions. Any family of horizontally periodic inclusions with pairwise distance at least delta > 0, each at least delta away from one of the two faces, and chi_tr >= chi_min > 0 outside them."
+    lean: RadiativeBounds.tauEff_pos_of_separated
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, Section 3, remark after the definition of the homogenized resistance, with the staggered octants of the appendix. Unit slab, chi_tr >= chi_min > 0 almost everywhere outside the octants (0, 1/2)^3 and (1/2, 1)^3: tau_eff > 0."
+    lean: RadiativeBounds.octants_tauEff_pos
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, Section 3, the same octants. Unit slab, chi_tr = 0 almost everywhere inside them: tau_H = 0."
+    lean: RadiativeBounds.octants_tauH_eq_zero
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2, Section 4. Every bounded measurable medium: the transmittances from z = 0 to z = L and from z = L to z = 0 agree."
+    lean: RadiativeBounds.theorem2_reciprocity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (1), Section 4. Every bounded measurable medium: the absorptance averaged over both sides is at most 1 - exp(-2 tau_a), which is at most min(1, 2 tau_a/(1 + tau_a))."
+    lean: RadiativeBounds.theorem2_part1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (1), strictness of the exponential ceiling. tau_a > 0."
+    lean: RadiativeBounds.theorem2_exp_strict
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (1), pure absorption. 1 - 2 E_3(x) <= 1 - exp(-2x) for x >= 0, an inequality between two functions."
+    lean: RadiativeBounds.theorem2_pure_absorption
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (1), Kirchhoff's law. Isothermal slab with source chi_a B, B >= 0. The emitting solution is given explicitly."
+    lean: RadiativeBounds.theorem2_kirchhoff
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (1), small tau_a. For B > 0 the ratio of the ceiling to 2 pi B tau_a tends to 1 as tau_a tends to 0."
+    lean: RadiativeBounds.theorem2_emission_asymptotic
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (2), Section 4. If the layer means satisfy <chi_a> <= chi_a with a constant chi_a >= 0, and <chi_tr^-1>^-1 >= chi_H > 0, for almost every height, the averaged absorptance is at most min(1 - exp(-2 tau_a), 2 B_c/(1 + B_c))."
+    lean: RadiativeBounds.theorem2_part2_diffusive
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (2), Section 4. Every bounded measurable medium: 1 - R + T >= 2 L_*(tau_*, tau_tr), with R averaged over both sides."
+    lean: RadiativeBounds.theorem2_part2_antisymmetric
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (2), Section 4. For every upper bound A_ub of the averaged absorptance: T >= max(0, L_* - A_ub/2), and the averaged reflectance R <= 1 - L_* - (averaged absorptance)/2 <= 1 - L_*."
+    lean: RadiativeBounds.theorem2_part2_separate
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), what the layer bounds exclude. chi_a > 0 almost everywhere."
+    lean: RadiativeBounds.LayerBounds.abs_pos
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), chi_2,H >= chi_a,H. For the layer-harmonic means themselves. So the lower bound chi_2,H can be chosen at least as large as chi_a,H."
+    lean: RadiativeBounds.layerHarmonic_abs_le
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), the zero floor. Every admissible half-space solution with unit isotropic illumination, for every bounded measurable medium. The layer bounds are not needed."
+    lean: RadiativeBounds.theorem2_part3_nonneg
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), Section 4. Every admissible half-space solution under the five bounds on the layer means, with chi_tr,H, chi_a,H and chi_2,H positive: both bounds for the Bond albedo."
+    lean: RadiativeBounds.theorem2_part3_halfspace
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), T = 0 for a half-space solution. Every admissible half-space solution has a trace on each section z = H, and the upward flux of these traces tends to 0 as H tends to infinity. For every bounded measurable medium. The layer bounds are not needed."
+    lean: RadiativeBounds.theorem2_part3_zero_transmittance
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), the transmittances of finite slabs tend to 0. Slabs of growing thickness from one half-space under the five layer bounds. Convergence of the reflectances is not assumed."
+    lean: RadiativeBounds.theorem2_part3_transmittance
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), Section 4. Slabs of thickness L_n tending to infinity from the same half-space, under the same bounds: if the reflectances converge, the limit satisfies both bounds, and the transmittances tend to 0."
+    lean: RadiativeBounds.theorem2_part3_limit
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), Section 4. Homogeneous half-spaces with chi > 0 and omega_0 < 1: 1 - A = (4/sqrt 3) sqrt((1 - omega_0)/(1 - omega_0 g_1)) (1 + o(1)) as (1 - omega_0)/(1 - omega_0 g_1) and (1 - omega_0)/(1 - omega_0 g_2) tend to 0."
+    lean: RadiativeBounds.theorem2_part3_asymptotic
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), asymptotics of both bounds. Homogeneous half-spaces with positive opacities, which are used as the layer bounds, as chi_a/chi_tr and chi_a/(chi (1 - omega_0 g_2)) tend to 0."
+    lean: RadiativeBounds.theorem2_part3_bounds_asymptotic
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), asymptotic ratio one for limits of slabs. The same homogeneous media and the same limit. The reflectances of the slabs are assumed to converge, as in the paper."
+    lean: RadiativeBounds.theorem2_part3_asymptotic_limit
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (3), fixed non-degenerate phase functions. Integrable non-negative phase functions with mean one have |g_l| < 1 for l >= 1, so the two ratios tend to 0 as omega_0 -> 1."
+    lean: RadiativeBounds.theorem2_part3_nondegenerate
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3 (1), non-negative odd moments. chi_* is the plain mean over spheres."
+    lean: RadiativeBounds.shellChiStar_eq_mean
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3 (1), lower bound. Both printed forms. Every medium, vacuum voids included."
+    lean: RadiativeBounds.theorem3_part1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3 (1), thin-shell limit. Non-negative integrable profiles with the same radial depth, and Rin/Rout -> 1."
+    lean: RadiativeBounds.theorem3_part1_thin
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3 (1), the thin-shell limit for media. Flat shells with bounded measurable media whose profiles chi_*(r) have the same radial depth."
+    lean: RadiativeBounds.theorem3_part1_thin_medium
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3 (1), inverse-square winds. The closed form of the slant depth for 0 < b < Rin, and its limit as b -> 0+."
+    lean: RadiativeBounds.theorem3_part1_wind
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3 (2), upper bound. Conservative media. Also T = 1 - A."
+    lean: RadiativeBounds.theorem3_part2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3 (3), effective opacity. Conservative slab and mean column Sigma > 0. The defining equation has exactly one solution."
+    lean: RadiativeBounds.theorem3_part3_opacity_exists
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3 (3), porosity bracket. Conservative slab, rho >= 0 integrable, Sigma > 0, tau_tr > 0."
+    lean: RadiativeBounds.theorem3_part3
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3 (3), relative form. The same hypotheses."
+    lean: RadiativeBounds.theorem3_part3_relative
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4, convexity of L. Strictly convex and strictly decreasing on [0, infinity)."
+    lean: RadiativeBounds.Lfun_convex
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4, measurability of the depths. Includes tau_tr^eff as a function of the frequency."
+    lean: RadiativeBounds.theorem4_measurable
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4 (1), lower half. Every frequency-dependent medium with coherent scattering, bounded at every frequency (exceptional frequencies can be redefined), whose coefficients are jointly measurable in frequency, position and scattering angle, with measurable T and A, and admissible solutions for almost every frequency."
+    lean: RadiativeBounds.theorem4_part1_lower
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4 (1), upper half. The same, for media that are conservative for almost every frequency."
+    lean: RadiativeBounds.theorem4_part1_upper
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4 (2), Planck-type floors. 1 - A_bol is at least 4/(3 tau_P,tr + 9/2), and at least L(tau_P) if the scattering is isotropic for almost every frequency. The floors are 0 when the mean depth is infinite."
+    lean: RadiativeBounds.theorem4_part2_planck
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4 (2), Rosseland-type ceiling. Media that are conservative for almost every frequency. The bound 4/(3 tau_R,H + 4) holds always, the simpler bound 4/(3 tau_R,H) for tau_R,H > 0."
+    lean: RadiativeBounds.theorem4_part2_rosseland
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4 (2), order of the means. tau_R,H is finite and at most tau_P,tr."
+    lean: RadiativeBounds.theorem4_part2_order
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5, smoothness of the Schwarzschild functions. On [Rin, Rout] with Rin > 2m."
+    lean: RadiativeBounds.schwarzschild_smooth
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (1), Section 7. Green's identity for the derivative along null geodesics with respect to the redshifted Liouville measure, for any two functions of the curved transport space."
+    lean: RadiativeBounds.theorem5_part1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (1), Section 7, the printed form for an even and an odd function with integrals over mu > 0."
+    lean: RadiativeBounds.theorem5_part1_parity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5, the infimum b_esc. Positive, attained, and at most b_in and b_out."
+    lean: RadiativeBounds.besc_facts
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (2), Section 7. Every static spherically symmetric metric with positive C^2 functions, every bounded measurable medium: 1 - A >= (b_esc/b_in)^2 times the integral over u in [0, 1] of 2/(2 + tau_GR(b_esc sqrt u))."
+    lean: RadiativeBounds.theorem5_part2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (2), vacuum. The bound becomes (b_esc/b_in)^2."
+    lean: RadiativeBounds.theorem5_part2_vacuum
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (2), escape cone. sin^2 of the half-angle arcsin(b_esc/b_in) as the flux-weighted fraction of the cone."
+    lean: RadiativeBounds.escape_cone_fraction
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (2), solid angle. The unweighted fraction (1 - cos theta)/2, for theta in [0, pi]."
+    lean: RadiativeBounds.cone_solid_angle
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5, the three cases of b_esc. Schwarzschild metric with Rin > 2m."
+    lean: RadiativeBounds.schwarzschild_besc
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (2), vacuum fraction in the Schwarzschild metric. All three cases, for Rin > 2m."
+    lean: RadiativeBounds.schwarzschild_vacuum_fraction
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (3), Section 7. Conservative scattering: T = 1 - A, and T is at most 1 and at most the diffusive bound."
+    lean: RadiativeBounds.theorem5_part3
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (3), N^2 B in the Schwarzschild metric. sqrt(1 - 2m/r) for r in [Rin, Rout], with Rin > 2m."
+    lean: RadiativeBounds.schwarzschild_N_sq_B
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (4), ceiling as printed. For solutions with 0 <= I <= 1."
+    lean: RadiativeBounds.theorem5_part4
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1, interior positivity. In the Schwarzschild metric with Rin > 2m every admissible solution with unit emission at the inner sphere is non-negative almost everywhere."
+    lean: RadiativeBounds.schwarzschild_positivity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (1), the derivative along null geodesics in angles. The formula in r, theta, phi, mu and alpha, for every function that is C^1 up to the boundary, where the angles are regular: sin(theta) is not 0 and abs(mu) < 1."
+    lean: RadiativeBounds.theorem5_operator_in_angles
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5, the position part of the redshifted measure in radius and solid angle. The position part is (B r^2/N^2) dr dOmega_x, for every integrable function. The directions carry dOmega/(4 pi) by definition."
+    lean: RadiativeBounds.theorem5_measure_in_shells
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1 assumes admissible solutions. Every slab, every bounded measurable medium and constant incoming intensities in [0, 1]: there is an admissible solution, and it has values in [0, 1]."
+    lean: RadiativeBounds.slab_solution_exists
+    module: RegistryChallenge
+    status: proved
+  - source: "Uniqueness in the slab. Two solutions with the same constant incoming intensities agree almost everywhere."
+    lean: RadiativeBounds.slab_solution_unique
+    module: RegistryChallenge
+    status: proved
+  - source: "Maximum principle in the slab. Values in [0, 1] for constant incoming intensities in [0, 1]."
+    lean: RadiativeBounds.slab_maximum_principle
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1 (positivity in the slab). Arbitrary non-negative incoming data. The solution is non-negative almost everywhere in the slab, and so are its traces on both faces."
+    lean: RadiativeBounds.slab_positivity_of_nonneg_data
+    module: RegistryChallenge
+    status: proved
+  - source: "Existence for the pair of problems of Theorem 2. The paper assumes an admissible solution."
+    lean: RadiativeBounds.slabPair_nonempty
+    module: RegistryChallenge
+    status: proved
+  - source: "A frequency-dependent slab as in Theorem 4 exists. The coefficients are jointly measurable. The example has the same medium at all frequencies."
+    lean: RadiativeBounds.spectralSlab_exists
+    module: RegistryChallenge
+    status: proved
+  - source: "Existence in the half-space. The paper assumes an admissible solution. Proved for chi_a >= kappa > 0."
+    lean: RadiativeBounds.halfSpace_solution_exists
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 7 assumes admissible solutions. Every static spherically symmetric metric with positive C^2 functions and every bounded measurable medium: there is an admissible solution, and it has values in [0, 1], also when null geodesics are trapped."
+    lean: RadiativeBounds.shell_solution_exists
+    module: RegistryChallenge
+    status: proved
+  - source: "Existence in the flat shell. The paper assumes an admissible solution."
+    lean: RadiativeBounds.flatShell_solution_exists
+    module: RegistryChallenge
+    status: proved
+  - source: "Uniqueness in the flat shell. Two solutions agree almost everywhere."
+    lean: RadiativeBounds.flatShell_solution_unique
+    module: RegistryChallenge
+    status: proved
+  - source: "Flux fractions of a curved shell do not depend on the solution. Also with trapped null geodesics."
+    lean: RadiativeBounds.shell_fractions_unique
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (4), Section 7. Every admissible solution: T <= (b_esc/b_in)^2. The printed condition 0 <= I <= 1 is not needed."
+    lean: RadiativeBounds.theorem5_part4_unconditional
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (4), Section 7. In vacuum T = (b_esc/b_in)^2, for every admissible solution."
+    lean: RadiativeBounds.theorem5_part4_vacuum_unconditional
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 (4), Section 7. Conservative scattering: T <= min((b_esc/b_in)^2, diffusive bound), for every admissible solution."
+    lean: RadiativeBounds.theorem5_combined_unconditional
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1 (outgoing traces in curved shells). For non-negative incoming intensities the traces on both spheres are non-negative, in every static spherically symmetric metric with positive C^2 functions, also with trapped null geodesics."
+    lean: RadiativeBounds.shell_outgoing_nonneg_of_nonneg_data
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1 (interior positivity in non-trapping shells). Arbitrary non-negative incoming data, for metrics whose function r/N(r) does not increase up to some radius and does not decrease after it (StaticMetric.NonTrapping). Flat space and the Schwarzschild metric with Rin > 2m are of this kind."
+    lean: RadiativeBounds.nonTrapping_positivity
+    module: RegistryChallenge
+    status: proved
+  - source: "Maximum principle in non-trapping shells. Values in [0, 1] for unit emission of the inner sphere and nothing incoming from outside, for metrics as in nonTrapping_positivity."
+    lean: RadiativeBounds.nonTrapping_maximum_principle
+    module: RegistryChallenge
+    status: proved
+  - source: "Uniqueness in non-trapping shells. Two solutions agree almost everywhere, for metrics as in nonTrapping_positivity."
+    lean: RadiativeBounds.nonTrapping_solution_unique
+    module: RegistryChallenge
+    status: proved

@@ -1,0 +1,14 @@
+Copyright (C) Dave Goel 2026--now.
+
+This product includes files adapted from a public Lean 4 library licensed under
+the Apache License, Version 2.0 (LICENSE). The copyright notices in these files
+are retained, and each file says at its top where it comes from and that it was
+changed. lean/THIRD_PARTY.md describes the files and the changes.
+
+Tau Ceti (https://github.com/TauCetiProject/TauCeti) at commit 8da081f38942, the
+version that google-deepmind/formal-papers uses at commit da9b15ab8c97
+(https://github.com/google-deepmind/formal-papers).
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+- lean/RadiativeBounds/Support/TauCeti/: 12 files on ordinary differential
+  equations, the inverse and implicit function theorems and hyperbolic
+  integrals, shortened to the declarations that are needed here.
