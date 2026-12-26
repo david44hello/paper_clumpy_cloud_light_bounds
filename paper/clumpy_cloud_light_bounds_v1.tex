@@ -1,0 +1,1221 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage{bm,graphicx,array}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={No Cloud, However Clumpy, Can Reflect More Diffuse Light Than Its Average Optical Depth Allows},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[A ceiling on the diffuse light that clumpy media reflect]{No Cloud, However Clumpy, Can Reflect More Diffuse Light Than Its Average Optical Depth Allows}
+\author{Dave Goel}
+\subjclass[2020]{Primary 85A25; Secondary 35Q20, 35A15, 86A10}
+\keywords{radiative transfer, linear Boltzmann equation, clumpy media, vacuum voids, variational bounds, Bond albedo, porous opacity, photon escape cone}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25648887}{December 26, 2026, 06:20 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/GFTHW.LSSNX}{mathpreprints.org/GFTHW.LSSNX}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+How much light passes through a cloud, a stellar wind or an accretion flow that is clumpy and full of holes? For the steady three-dimensional radiative transfer equation, closed-form answers at every optical depth were largely confined to uniform plane layers. We prove explicit bounds for arbitrary bounded measurable media with coherent scattering, under isotropic illumination of one face or of the inner boundary, for every admissible weak solution. (1)~If scattering is conservative and isotropic, a horizontally periodic slab of mean optical depth $\bar\tau$ transmits at least the fraction $L(\bar\tau) = 1 - \bar\tau + \frac{1}{2}\bar\tau^2\ln(1 + 2/\bar\tau)$ of the light and reflects at most $1 - L(\bar\tau)$, even if vacuum channels run through it. This floor has the thin and thick limits of the uniform slab, and numerically it lies within $1\%$ of the uniform transmittance for $0.01 \le \bar\tau \le 100$. We extend the ceiling on reflection to all rotationally invariant phase functions and any absorption, and add a diffusion ceiling on the transmittance of conservative media. (2)~With absorption, the absorptance averaged over both faces is at most $1 - e^{-2\bar\tau_a}$, where $\bar\tau_a$ is the mean absorption optical depth, and for half-spaces with uniformly positive layerwise harmonic mean opacities we bound the Bond albedo from both sides. (3)~For clumpy spherical shells we bound from below the fraction of light that does not return to the source. (4)~For opacities that depend on frequency, a Planck-type mean depth gives the floor $L(\tau_P)$ for isotropic scattering, and a Rosseland-type mean depth gives the ceiling $4/(3\tau_{R,H} + 4)$ for conservative media. (5)~In static spherically symmetric spacetimes the lower bound holds along the curved light rays, and no passive medium lets a larger fraction of light escape than vacuum does. The proofs use trial fields that are constant along light rays, so the lower bounds in (1), (3), (4) and (5) never divide by the opacity. Monte Carlo and deterministic calculations agree with the bounds in all $58$ test cases. In two control cases with an oblique beam, a narrow cloud wall transmits less than $L(\bar\tau)$ and a thicker cloud bank transmits more, so the floor does not extend to collimated light.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/GFTHW.LSSNX}{mathpreprints.org/GFTHW.LSSNX} and \href{https://github.com/david44hello/paper_clumpy_cloud_light_bounds/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-26, 06:20 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25648887}{doi:10.5281/zenodo.25648887} (latest \href{https://doi.org/10.5281/zenodo.25648886}{25648886}) \textperiodcentered{} \href{https://github.com/david44hello/paper_clumpy_cloud_light_bounds/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+\label{sec:intro}
+
+Clouds, stellar winds and accretion flows are not uniform. Their densities vary by orders of magnitude from place to place, and some lines of sight cross almost no matter at all. How much light gets through such a medium, and how much comes back, governs the energy balance and the appearance of cloudy planets and exoplanets, massive-star winds, super-Eddington flows, supernova and kilonova ejecta, dusty galaxies, and the inner coronas of neutron stars and black holes. Dust grains and cloud droplets scatter strongly forward ($g_1 \in [0.5, 0.9]$), optical depths run from thin ($\bar\tau \ll 1$) to thick ($\bar\tau \gg 1$), opacity varies sharply with frequency, and near compact objects gravity bends the rays.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_slab_anisotropy_voids.pdf}
+  \caption{The bounds of Theorem~\ref{thm:slab-3d} and direct three-dimensional Monte Carlo transmittances for clumpy slabs (GPU MC, $10^6$ photons per case; $3\sigma$ error bars are smaller than the markers; Section~\ref{sec:suite1}). LB and UB mean lower and upper bound. \textbf{(a)}~Isotropic scattering ($g_1 = 0$): every three-dimensional clumpy, void-containing, and adversarial geometry lies strictly above the universal void-safe floor $L(\bar\tau)$ (solid red), which stays numerically within $0.982\%$ relative ($<0.42$ percentage points absolute) of the one-dimensional $S_{192}$ homogeneous reference $T_{\mathrm{1D}}(\bar\tau)$ (solid black; inset). For staggered non-percolating voids ($\tau_{\mathrm{tr},H} = 0$, purple diamonds), the mathematically certified continuum $H^1(\Omega)$ upper bounds (purple horizontal ticks: $0.7150$ at $\bar\tau=5$, $0.4806$ at $\bar\tau=15$) remain strictly below $1$ where the one-dimensional harmonic bound collapses to $1$; non-certified $16^3$ finite-volume Robin estimates ($\times$ markers: $0.3443$, $0.1681$) are shown separately. The dashed blue curve $4/(3\bar\tau+4)$ is a ceiling for horizontally uniform slabs only; clumpy slabs may lie above it. \textbf{(b)}~Anisotropic scattering at $\bar\tau = 5$: the Sherman--Morrison bound~\eqref{eq:thm1-sm} evaluated for the constant-parameter Henyey--Greenstein odd-moment specialization $\bar\tau_* = \bar\tau(1 - \min(0, g_1^3))$ (solid red; for spatially varying phase functions,~\eqref{eq:thm1-sm} applies with the full spatially averaged $\bar\tau_*$) and the unconditional $P_1$ bound~\eqref{eq:thm1-p1} depending solely on $\bar\tau_{\mathrm{tr}}$ (dotted orange) lower-bound the media, whereas naive substitution $L(\bar\tau_{\mathrm{tr}})$ (dash-dot gray) exceeds one-dimensional $S_{192}$ transmittance for strongly forward-peaked scattering.}
+  \label{fig:fig1}
+\end{figure}
+
+\paragraph{What was known.}
+Even- and odd-parity variational formulations~\cite{Vladimirov1961,Davis1966,Davis1968,Pomraning1973,Ackroyd1997,EggerSchlottbom2012} provide a general framework for heterogeneous transport. They include two-sided error and escape-probability bounds for absorbing systems~\cite{Davis1968} and mixed even--odd formulations that distinguish the coupled system from its reduced second-order form~\cite{EggerSchlottbom2012}. The reduced odd-parity functionals, however, invert the local collision operator through the term $\chi^{-1}(\hat{\boldsymbol{\Omega}}\cdot\nabla\phi)^2$, where $\chi$ is the local extinction. This term diverges in a vacuum void ($\chi = 0$) and has motivated dedicated numerical treatments~\cite{Hammer2019}. Explicit closed-form laws at all optical depths have therefore remained largely confined to uniform plane-parallel slabs, most famously Chandrasekhar's $H$-function theory and the Milne problem~\cite{Chandrasekhar1950}, together with Jensen bounds for pure absorption ($\langle e^{-\tau}\rangle \ge e^{-\bar\tau}$) and homogenization limits for strictly positive diffusion. Clumpy astrophysical media are treated with statistical or empirical closures: the Independent Column Approximation, effective-thickness and gamma-weighted renormalizations~\cite{Cahalan1994,Barker1996,Cairns2000}, Markovian Levermore--Pomraning closures~\cite{Pomraning1991}, and phenomenological porosity lengths~\cite{Shaviv1998,Shaviv2000,Owocki2004,DotanShaviv2011}.
+
+\paragraph{The main bound.}
+We work directly with the steady linear Boltzmann equation of radiative transfer, for bounded measurable extinction $\chi(\mathbf{x}) \ge 0$ and single-scattering albedo $\omega_0(\mathbf{x}) \in [0,1]$. We assume no homogeneity, no symmetry, no statistics and no diffusion approximation. Consider a horizontally periodic slab lit isotropically on one face. Let $\bar\tau$ be its horizontally averaged optical depth, $T_{\mathrm{3D}}$ the transmitted and $A_{\mathrm{3D}}$ the reflected fraction of the light. If scattering is conservative and isotropic, then
+\begin{equation}
+  T_{\mathrm{3D}}[\chi] \;\ge\; L(\bar\tau) \;:=\; 1 - \bar\tau + \frac{\bar\tau^2}{2}\ln\!\left(1 + \frac{2}{\bar\tau}\right), \qquad A_{\mathrm{3D}}[\chi] \;\le\; 1 - L(\bar\tau).
+  \label{eq:intro-L}
+\end{equation}
+The right-hand sides depend on the medium only through $\bar\tau$, and vacuum channels of any shape are allowed (Figure~\ref{fig:fig1}(a)). The floor $L$ has the thin limit $1 - \bar\tau$ and the thick limit $4/(3\bar\tau)$ of the uniform slab, with asymptotic ratio $1$. In between it stays numerically within $1.0\%$ of the uniform transmittance $T_{\mathrm{1D}}(\bar\tau)$ for $\bar\tau \in [0.01, 100]$ (peak $0.982\%$ near $\bar\tau \approx 2.50$; in absolute terms less than $0.42$ percentage points). For slabs with open channels the floor is far from sharp: if a fixed flux-weighted fraction of the rays crosses the slab unobstructed, $T_{\mathrm{3D}}$ stays above that fraction however opaque the rest is, while $L(\bar\tau) \to 0$. For every rotationally invariant phase function and any absorption, the light that is not reflected still satisfies
+\begin{equation}
+  1 - A_{\mathrm{3D}}[\chi] \;\ge\; \frac{4}{3\bar\tau_{\mathrm{tr}} + \frac{9}{2}},
+  \label{eq:intro-P1}
+\end{equation}
+where $\bar\tau_{\mathrm{tr}}$ is the mean transport optical depth.
+
+\paragraph{Why voids do no harm.}
+Lemma~\ref{lem:void-safe-pd} is a primal--dual energy identity, obtained by completing squares in the weighted collision energy, that needs no inverse of the collision operator. We insert odd trial fields $\tilde\phi$ that are constant along light rays: $\hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi \equiv 0$ in slabs and shells, and $\mathcal{L}_{\mathrm{geo}}\tilde\phi \equiv 0$ along the null geodesics of a curved spacetime. The term that used to diverge then vanishes identically, and the resulting lower bounds hold for arbitrary vacuum regions.
+
+\paragraph{The five theorems.}
+Table~\ref{tab:new} places the results beside what was known. In detail:
+\begin{enumerate}
+  \item \textbf{Clumpy and anisotropic slabs (Theorem~\ref{thm:slab-3d}).} Beyond \eqref{eq:intro-L} and \eqref{eq:intro-P1}, an exact rank-one (Sherman--Morrison) inversion yields for every rotationally invariant phase function
+  \begin{equation}
+    1 - A_{\mathrm{3D}} \;\ge\; \frac{L(\bar\tau_*)}{1 - \frac{3}{4}(\bar\tau_* - \bar\tau_{\mathrm{tr}})\,L(\bar\tau_*)}.
+    \label{eq:intro-SM}
+  \end{equation}
+  Here $\bar\tau_* \ge \bar\tau$ is a mean depth that accounts for negative odd moments of the phase function; $\bar\tau_* = \bar\tau$ whenever the Legendre moments $g_\ell$ are non-negative for all odd $\ell \ge 3$, as for isotropic, Rayleigh, Eddington and all Henyey--Greenstein ($g \ge 0$) scattering. For conservative media we add the ceiling $T_{\mathrm{3D}} \le 4/(3\tau_{\mathrm{tr}}^{\mathrm{eff}} + 4)$, where $\tau_{\mathrm{tr}}^{\mathrm{eff}}$ is the diffusion resistance of the three-dimensional medium. It lies strictly below $1$ whenever a finite-energy admissible potential exists, also for non-percolating voids that make the one-dimensional harmonic ceiling trivial.
+  \item \textbf{Absorption, thermal emission and Bond albedo (Theorem~\ref{thm:noncons}).} For arbitrary $\omega_0(\mathbf{x})$ we bound transmittance, reflectance and absorptance separately. The absorptance averaged over the two faces satisfies $\bar{\mathcal{A}}_{\mathrm{3D}} \le 1 - e^{-2\bar\tau_a}$ for non-negative solutions, voids allowed, and by Kirchhoff's law this also bounds the thermal emission of an isothermal slab; it is connected to the invariance of the mean path length under diffuse illumination~\cite{BardsleyDubi1981,Savo2017}. For half-spaces whose layer-averaged opacities are bounded above and whose harmonic averages are bounded away from zero, we bound the Bond albedo from both sides. In a homogeneous isotropic atmosphere the two bounds differ by $0.42\%$ of the albedo at $\omega_0 = 0.99$ and by $0.036\%$ at $\omega_0 = 0.999$.
+  \item \textbf{Clumpy spherical shells and porous opacity (Theorem~\ref{thm:spherical}).} Since the impact parameter $b = |\mathbf{x}\times\hat{\boldsymbol{\Omega}}|$ is constant along a straight ray, we obtain a lower bound on the non-returned fraction $1 - A_{\mathrm{3D}}^{\mathrm{shell}}$, which is the escaping fraction when nothing is absorbed. It is a one-dimensional integral over $b$, whose slant optical depth is elementary for $r^{-2}$ winds. A corollary for conservative planar slabs brackets the effective opacity that is inferred from the transmitted flux.
+  \item \textbf{Frequency-dependent opacity (Theorem~\ref{thm:nongray}).} For coherent scattering and one common spectral weight, convexity yields $1 - A_{\mathrm{bol}} \ge L(\tau_P)$ for isotropic scattering, with the Planck-type mean depth $\tau_P$, and $T_{\mathrm{bol}} \le 4/(3\tau_{R,H} + 4)$ for conservative media, with a depth $\tau_{R,H}$ that is a harmonic mean in space and in frequency (Rosseland type). Clumping in space and windows in the spectrum relax the proven bounds in the same direction.
+  \item \textbf{Static curved spacetimes (Theorem~\ref{thm:gr-rt}).} Complementing numerical general-relativistic moment schemes~\cite{Lindquist1966,Thorne1981,Shibata2011,Cardall2013}, we prove a Green identity for the covariant transport operator in every static spherically symmetric $C^2$ spacetime. Conservation of the energy at infinity and of the relativistic impact parameter then gives a lower bound on the non-returned fraction along the bent rays. In vacuum it reproduces Synge's escape cone~\cite{Synge1966} of the Schwarzschild metric whenever the shell reaches the photon sphere ($R_{\mathrm{out}} \ge 3M$). Conversely, no medium with $0 \le \mathcal{I} \le 1$ (coherent scattering, no internal source; $\mathcal{I}$ is the invariant intensity relative to the emitting inner boundary) lets a larger fraction escape than vacuum does.
+\end{enumerate}
+
+\begin{table}[t]
+  \centering
+  \caption{What this paper adds. All new bounds assume isotropic illumination, coherent scattering and an admissible solution (Section~\ref{sec:setup-lemma0}). Voids are allowed unless the table says otherwise.}
+  \label{tab:new}
+  \footnotesize\renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+    \toprule
+    Medium & Known before & This paper, for clumpy three-dimensional media \\
+    \midrule
+    Slab, conservative, isotropic scattering & Exact transmittance $T_{\mathrm{1D}}(\bar\tau)$ of the uniform slab~\cite{Chandrasekhar1950} & $T_{\mathrm{3D}} \ge L(\bar\tau)$ (Theorem~\ref{thm:slab-3d}) \\
+    Slab, any phase function & Variational bounds that divide by the opacity~\cite{Davis1968,Pomraning1973}; statistical closures~\cite{Cahalan1994,Pomraning1991} & $1 - A_{\mathrm{3D}} \ge 4/(3\bar\tau_{\mathrm{tr}} + \frac{9}{2})$ and the sharper \eqref{eq:intro-SM}; $T_{\mathrm{3D}} \le 4/(3\tau_{\mathrm{tr}}^{\mathrm{eff}} + 4)$ if conservative (Theorem~\ref{thm:slab-3d}) \\
+    Absorbing slab and half-space & Mean path length under diffuse light~\cite{BardsleyDubi1981,Savo2017}; $H$-functions for uniform half-spaces~\cite{Chandrasekhar1950} & $\bar{\mathcal{A}}_{\mathrm{3D}} \le 1 - e^{-2\bar\tau_a}$; two-sided bounds on the Bond albedo of half-spaces with uniformly positive harmonic mean opacities (Theorem~\ref{thm:noncons}) \\
+    Spherical shell & Phenomenological porosity lengths~\cite{Shaviv1998,Owocki2004} & Lower bound on the non-returned fraction as an integral over the impact parameter (Theorem~\ref{thm:spherical}) \\
+    Frequency-dependent slab & Planck and Rosseland mean opacities & $1 - A_{\mathrm{bol}} \ge L(\tau_P)$ if isotropic; $T_{\mathrm{bol}} \le 4/(3\tau_{R,H} + 4)$ if conservative (Theorem~\ref{thm:nongray}) \\
+    Shell in a static spherical spacetime & Escape cone in vacuum~\cite{Synge1966}; numerical moment schemes~\cite{Thorne1981,Shibata2011,Cardall2013} & Lower bound along bent rays; escaping fraction $\le$ vacuum value for passive media (Theorem~\ref{thm:gr-rt}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{What the theorems do not cover.}
+The illumination must be isotropic. Under a collimated oblique beam a narrow cloud wall can transmit less than $L(\bar\tau)$, and Section~\ref{sec:suites3456} shows such a case. The diffusive bounds in Theorem~\ref{thm:noncons}(2)--(3) use trial fields that vary in space and require strictly positive harmonic mean opacities, so they exclude voids. All theorems are conditional on the existence of an admissible solution in the space $W^2$ of Section~\ref{sec:setup-lemma0}. Moving media, rotating black holes and inelastic scattering are open (Section~\ref{sec:discussion}). Whether $T_{\mathrm{3D}} \ge T_{\mathrm{1D}}(\bar\tau)$ always holds, which would be slightly stronger than \eqref{eq:intro-L}, is open as well.
+
+\paragraph{Tests and benchmarks.}
+Section~\ref{sec:numerics} tests representative regimes of all five theorems against three-dimensional Monte Carlo, high-order discrete ordinates ($S_N$), layerwise Sturm--Liouville solutions, an interval-certified continuum $H^1(\Omega)$ enclosure, and null-geodesic ray tracing in the Schwarzschild metric. Section~\ref{sec:obs} compares the bounds with published data for planets, exoplanets, a porous massive-star wind, an ultraluminous X-ray source, clumpy dust shells and a heavy neutron star. These comparisons are illustrations under stated approximations, not theorems about the real objects. Appendix~\ref{app:specs} documents all geometries, spectral weights, radial profiles and enclosure algorithms.
+
+
+\section{Mathematical Setup, Scope, and Void-Safe Primal--Dual Lemma}
+\label{sec:setup-lemma0}
+
+\subsection{Governing Equations, Parity Decomposition, and Admissible Solutions}
+
+Let $\Omega \subset \mathbb{R}^3$ be either (i) a horizontally periodic three-dimensional slab $\Omega = \mathbb{T}^2_{L_x, L_y} \times (0, L)$ of lateral area $A_\perp = L_x L_y$ with horizontal average $\langle f \rangle_\perp := A_\perp^{-1} \int_{\mathbb{T}^2} f(x,y,\cdot)\,dx\,dy$, or (ii) a three-dimensional spherical shell $\Omega = \{ \mathbf{x} \in \mathbb{R}^3 : 0 < R_{\mathrm{in}} < |\mathbf{x}| < R_{\mathrm{out}} < \infty \}$ (extended to static spherically symmetric curved spacetimes in Theorem~\ref{thm:gr-rt}). Denote by $S^2$ the unit sphere of propagation directions $\hat{\boldsymbol{\Omega}}$ equipped with normalized area measure $d\Omega/(4\pi)$.
+
+We consider bounded, measurable, non-negative optical coefficients:
+\begin{equation}
+  \chi \in L^\infty(\Omega), \quad \chi(\mathbf{x}) \ge 0; \qquad
+  \omega_0 \in L^\infty(\Omega), \quad 0 \le \omega_0(\mathbf{x}) \le 1,
+\end{equation}
+explicitly allowing \emph{vacuum voids} $\{\mathbf{x} \in \Omega : \chi(\mathbf{x}) = 0\}$ of arbitrary positive Lebesgue measure. Define the absorption and scattering coefficients $\chi_a := (1 - \omega_0)\chi \ge 0$ and $\chi_s := \omega_0\chi \ge 0$. Let $p : \Omega \times [-1, 1] \to [0, \infty)$ be jointly measurable such that at a.e.\ $\mathbf{x} \in \Omega$, $p(\mathbf{x}, \cdot) \in L^1([-1, 1])$ is a non-negative normalized scattering phase function,
+\begin{equation}
+  p(\mathbf{x}, \mu) \ge 0, \qquad \frac{1}{2}\int_{-1}^{1} p(\mathbf{x}, \mu)\,d\mu = 1,
+\end{equation}
+with measurable Legendre moments $g_\ell(\mathbf{x}) := \frac{1}{2}\int_{-1}^{1} p(\mathbf{x}, \mu) P_\ell(\mu)\,d\mu \in [-1, 1]$ ($g_0 \equiv 1$; by the Riemann--Lebesgue lemma, $\lim_{\ell\to\infty} g_\ell(\mathbf{x}) = 0$ at a.e.\ $\mathbf{x}$, while the extreme endpoints $g_1 = \pm 1$ are understood as limiting angular measures of $L^1$ phase densities). Define the local scattering operator
+\begin{equation}
+  (\mathcal{S} I)(\mathbf{x}, \hat{\boldsymbol{\Omega}}) := \int_{S^2} p(\mathbf{x}, \hat{\boldsymbol{\Omega}}\cdot\hat{\boldsymbol{\Omega}}')\, I(\mathbf{x}, \hat{\boldsymbol{\Omega}}')\,\frac{d\Omega'}{4\pi},
+\end{equation}
+and the transport extinction coefficient
+\begin{equation}
+  \chi_{\mathrm{tr}}(\mathbf{x}) := \chi(\mathbf{x})\big(1 - \omega_0(\mathbf{x}) g_1(\mathbf{x})\big) \ge 0.
+\end{equation}
+The steady monochromatic three-dimensional linear Boltzmann Radiative Transfer Equation (RTE) is
+\begin{equation}\label{eq:rte-main}
+  \hat{\boldsymbol{\Omega}}\cdot\nabla I(\mathbf{x}, \hat{\boldsymbol{\Omega}}) + \chi(\mathbf{x}) I(\mathbf{x}, \hat{\boldsymbol{\Omega}}) = \chi_s(\mathbf{x}) (\mathcal{S} I)(\mathbf{x}, \hat{\boldsymbol{\Omega}})
+  \qquad \text{in } \Omega \times S^2.
+\end{equation}
+
+Define the angular parity involution $(\mathcal{P} f)(\mathbf{x}, \hat{\boldsymbol{\Omega}}) := f(\mathbf{x}, -\hat{\boldsymbol{\Omega}})$ and split $I = \psi + \phi$ into its even-parity and odd-parity components:
+\begin{equation}\label{eq:parity-split}
+  \psi(\mathbf{x}, \hat{\boldsymbol{\Omega}}) := \frac{1}{2}\big(I(\mathbf{x}, \hat{\boldsymbol{\Omega}}) + I(\mathbf{x}, -\hat{\boldsymbol{\Omega}})\big), \qquad
+  \phi(\mathbf{x}, \hat{\boldsymbol{\Omega}}) := \frac{1}{2}\big(I(\mathbf{x}, \hat{\boldsymbol{\Omega}}) - I(\mathbf{x}, -\hat{\boldsymbol{\Omega}})\big).
+\end{equation}
+Because $(-\hat{\boldsymbol{\Omega}})\cdot(-\hat{\boldsymbol{\Omega}}') = \hat{\boldsymbol{\Omega}}\cdot\hat{\boldsymbol{\Omega}}'$, the operator $\mathcal{S}$ commutes with $\mathcal{P}$ and is self-adjoint on $L^2(S^2, d\Omega/(4\pi))$ with orthogonal eigenspaces given by spherical harmonics of degree $\ell$ and eigenvalues $g_\ell(\mathbf{x}) \in [-1, 1]$. Consequently, $\mathcal{S}$ decomposes into self-adjoint contractions $\mathcal{S}_+$ on $L^2_{\mathrm{even}}(S^2)$ (even $\ell$) and $\mathcal{S}_-$ on $L^2_{\mathrm{odd}}(S^2)$ (odd $\ell$). Defining
+\begin{equation}\label{eq:Kpm}
+  \mathcal{K}_+ := \chi(\mathbf{x})\big(\mathbf{1} - \omega_0(\mathbf{x})\mathcal{S}_+\big), \qquad
+  \mathcal{K}_- := \chi(\mathbf{x})\big(\mathbf{1} - \omega_0(\mathbf{x})\mathcal{S}_-\big),
+\end{equation}
+both $\mathcal{K}_+$ and $\mathcal{K}_-$ are bounded, self-adjoint, positive semidefinite operators on $L^2_{\mathrm{even}}(\Omega\times S^2)$ and $L^2_{\mathrm{odd}}(\Omega\times S^2)$, respectively, with spectral eigenvalues $\lambda_\ell(\mathbf{x}) := \chi(\mathbf{x})(1 - \omega_0(\mathbf{x})g_\ell(\mathbf{x})) \in [0, 2\|\chi\|_\infty]$ on degree-$\ell$ spherical harmonics. Hence they admit unique bounded, self-adjoint, positive semidefinite square roots $\mathcal{K}_+^{1/2}$ and $\mathcal{K}_-^{1/2}$ acting on degree-$\ell$ spherical harmonics by multiplication by $\sqrt{\lambda_\ell(\mathbf{x})}$. Since $\hat{\boldsymbol{\Omega}}\cdot\nabla$ anti-commutes with $\mathcal{P}$, adding and subtracting \eqref{eq:rte-main} at $\hat{\boldsymbol{\Omega}}$ and $-\hat{\boldsymbol{\Omega}}$ splits \eqref{eq:rte-main} identically into the coupled parity system
+\begin{equation}\label{eq:parity-system}
+  \hat{\boldsymbol{\Omega}}\cdot\nabla \phi + \mathcal{K}_+ \psi = 0, \qquad
+  \hat{\boldsymbol{\Omega}}\cdot\nabla \psi + \mathcal{K}_- \phi = 0.
+\end{equation}
+
+\paragraph{Admissible Weak Solutions and Scope.}
+We work in the trace-regular transport space $W^2(\Omega\times S^2)$ of functions $I \in L^2(\Omega \times S^2)$ with $\hat{\boldsymbol{\Omega}}\cdot\nabla I \in L^2(\Omega \times S^2)$ and finite boundary trace $I|_{\partial\Omega} \in L^2(\partial\Omega \times S^2, |\hat{\boldsymbol{\Omega}}\cdot\mathbf{n}|\,dS\,d\Omega)$ (cf.\ Egger \& Schlottbom~\cite{EggerSchlottbom2012} and the classical transport trace theory therein), on which Green's integration-by-parts identity holds. Throughout, the theorems are conditional on the existence of an admissible solution $I \in W^2(\Omega\times S^2)$. For any admissible $W^2$ solution of \eqref{eq:rte-main} (and likewise of the spherical-shell and curved-spacetime equations in Theorems~\ref{thm:spherical} and~\ref{thm:gr-rt}, with $I = I^+ - I^-$, $I^\pm := \max(\pm I, 0) \ge 0$) subject to non-negative incoming boundary data ($I^-|_{\Gamma_-} = 0$), testing against $-I^- \in W^2$ yields
+\begin{equation*}
+  \frac{1}{2}\int_{\Gamma_+\times S^2}|\hat{\boldsymbol{\Omega}}\cdot\mathbf{n}|\,(I^-)^2\,dS\,\frac{d\Omega}{4\pi}
+  + \int_\Omega \chi_a \|I^-\|_{L^2(S^2)}^2\,d^3x
+  + \int_\Omega \chi_s\Big(\langle I^-, (1-\mathcal{S})I^-\rangle_{S^2} + \langle I^-, \mathcal{S}I^+\rangle_{S^2}\Big)d^3x = 0,
+\end{equation*}
+where $\langle f, g\rangle_{S^2} := \int_{S^2} f g\,\frac{d\Omega}{4\pi}$ and every term is non-negative because $p \ge 0$, $\mathcal{S}$ is a contraction on $L^2(S^2, d\Omega/(4\pi))$ (so $\langle\mathcal{S}I, I^-\rangle_{S^2} = \langle\mathcal{S}I^+, I^-\rangle_{S^2} - \langle\mathcal{S}I^-, I^-\rangle_{S^2} \ge -\|I^-\|_{L^2(S^2)}^2$), and $I^+, I^- \ge 0$. Consequently, the outgoing boundary trace is unconditionally non-negative ($I^-|_{\Gamma_+} = 0$ a.e.), so all outgoing flux fractions are non-negative, justifying every $0$ floor and $1$ cap across Theorems~\ref{thm:slab-3d}--\ref{thm:gr-rt}. Furthermore, because $p(\mathbf{x}, \cdot) \in L^1([-1, 1])$ implies $|g_\ell(\mathbf{x})| < 1$ strictly for every $\ell \ge 1$ at a.e.\ $\mathbf{x}$, vanishing of the bulk terms above forces $\chi_a I^- = 0$ a.e.\ and, wherever $\chi_s(\mathbf{x}) > 0$, forces $I^-(\mathbf{x},\cdot)$ to be isotropic and $I^+(\mathbf{x},\cdot) = 0$ a.e.\ on $S^2$ whenever $I^-(\mathbf{x}) > 0$; thus $(\chi I - \chi_s\mathcal{S}I)\mathbf{1}_{\{I<0\}} = 0$ a.e.\ on $\Omega\times S^2$ (including on vacuum voids and conservative regions). By Stampacchia's chain rule on $W^2$, $\hat{\boldsymbol{\Omega}}\cdot\nabla I^- = -(\hat{\boldsymbol{\Omega}}\cdot\nabla I)\mathbf{1}_{\{I<0\}} = 0$ a.e.; hence for every flat slab, Euclidean spherical shell, or non-trapping curved spacetime (including Schwarzschild $R_{\mathrm{in}} > 2M$, where almost every ray originates on $\Gamma_-$ in finite length), integrating from $I^-|_{\Gamma_-} = 0$ yields interior positivity $I \ge 0$ a.e. (By contrast, in general static $C^2$ curved spacetimes of Theorem~\ref{thm:gr-rt} admitting a positive-measure vacuum trapped-geodesic set $\mathcal{T}$ decoupled from $\partial\Omega$, non-zero negative solutions supported on $\mathcal{T}$ can coexist with non-negative incoming boundary data; outgoing-trace positivity $(\mathcal{I}^-)|_{\Gamma_+} = 0$ still holds unconditionally, and Theorem~\ref{thm:gr-rt}(4) explicitly imposes the physical maximum-principle hypothesis $0 \le \mathcal{I} \le 1$ a.e.) For a slab $\Omega = \mathbb{T}^2 \times (0, L)$, define the normalized $L^2$ inner product and norm
+\begin{equation}
+  \langle\!\langle u, v \rangle\!\rangle := \left\langle \int_0^L dz \int_{S^2} \frac{d\Omega}{4\pi}\, u(\mathbf{x}, \hat{\boldsymbol{\Omega}}) v(\mathbf{x}, \hat{\boldsymbol{\Omega}}) \right\rangle_\perp,
+  \qquad \|u\|^2 := \langle\!\langle u, u \rangle\!\rangle.
+\end{equation}
+Note that for conservative media ($\omega_0 \equiv 1$), integrating \eqref{eq:rte-main} against $1$ over $\Omega\times S^2$ via Green's identity immediately yields flux conservation $T_{\mathrm{3D}} + A_{\mathrm{3D}} = 1$ (since $\int_{S^2}\mathcal{S} I\,d\Omega = \int_{S^2} I\,d\Omega$). All theorems below govern \emph{isotropic hemispherical incidence} ($I_{\mathrm{in}} \equiv 1$ on the illuminated incoming hemisphere, vacuum $I_{\mathrm{in}} \equiv 0$ on the exit incoming hemisphere). Monodirectional collimated illumination at an oblique zenith angle $\theta_0$ lies outside the hypotheses of Lemma~\ref{lem:void-safe-pd}: as verified in Suite~6, oblique incidence at $\theta_0 = 75^\circ$ on a narrow vertical cloud wall violates the isotropic universal floor $L(\bar\tau)$ by $27.5\%$ (cf.\ three-dimensional oblique-illumination cloud-side radiative effects in V\'arnai \& Marshak~\cite{VarnaiMarshak2002}).
+
+\subsection{Void-Safe Direct Primal--Dual Variational Inequalities}
+
+\begin{lemma}[Void-Safe Direct Primal--Dual Inequalities]\label{lem:void-safe-pd}
+Let $\Omega = \mathbb{T}^2_{L_x, L_y} \times (0, L)$ have bounded measurable $\chi \in L^\infty(\Omega)$ ($\chi \ge 0$), $\omega_0 \in L^\infty(\Omega)$ ($0 \le \omega_0 \le 1$), and jointly measurable normalized phase function $p(\mathbf{x}, \cdot)$, and let $I = \psi + \phi \in W^2(\Omega \times S^2)$ solve \eqref{eq:rte-main} under isotropic hemispherical illumination on $z = 0$ and vacuum on $z = L$:
+\begin{equation}\label{eq:slab-bc}
+  I(x, y, 0, \hat{\boldsymbol{\Omega}}) = 1 \quad (\mu > 0), \qquad
+  I(x, y, L, \hat{\boldsymbol{\Omega}}) = 0 \quad (\mu < 0),
+\end{equation}
+where $\mu := \hat{\boldsymbol{\Omega}}\cdot\hat{\mathbf{z}}$. Let $F_{\mathrm{in}} = \pi$ be the incident flux, $A_{\mathrm{3D}} := \pi^{-1}\langle \int_{\mu < 0} |\mu|\,I(0,\hat{\boldsymbol{\Omega}})\,d\Omega \rangle_\perp$ the 3D hemispherical reflectance (Bond albedo) from $z=0$, $T_{\mathrm{3D}} := \pi^{-1}\langle \int_{\mu > 0} \mu\,I(L,\hat{\boldsymbol{\Omega}})\,d\Omega \rangle_\perp$ the transmittance, and $\mathcal{A}_{\mathrm{3D}} := 1 - A_{\mathrm{3D}} - T_{\mathrm{3D}}$ the absorptance. Then:
+\begin{enumerate}
+  \item \textbf{(Exact Dissipation Identity)}
+  \begin{equation}\label{eq:dissipation-id}
+    \frac{1}{4}\big(1 - A_{\mathrm{3D}}\big)
+    = \langle\!\langle \psi, \mathcal{K}_+ \psi \rangle\!\rangle
+      + \langle\!\langle \phi, \mathcal{K}_- \phi \rangle\!\rangle
+      + 2 \left\langle \int_{\mu > 0} \frac{d\Omega}{4\pi}\,\mu\,\big(\phi(0)^2 + \phi(L)^2\big) \right\rangle_\perp.
+  \end{equation}
+  \item \textbf{(Void-Safe Dual Lower Bound)} For every odd-parity trial function $\tilde\phi \in W^2_{\mathrm{odd}}(\Omega \times S^2)$ for which there exists $\mathbf{q} \in L^2_{\mathrm{even}}(\Omega\times S^2)$ satisfying $\mathcal{K}_+^{1/2} \mathbf{q} = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi$ a.e.\ in $\Omega\times S^2$ (equivalently, $\hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi \in \operatorname{ran}(\mathcal{K}_+^{1/2})$, requiring only finite weighted energy $\|\mathbf{q}\|^2 < \infty$ rather than unweighted $L^2$ integrability of $\mathcal{K}_+^{-1}\hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi$; in particular, the representative $\mathbf{q} \equiv 0$ may be chosen whenever $\hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi \equiv 0$, with \emph{no} inversion of $\chi$ on vacuum voids):
+  \begin{equation}\label{eq:dual-lb}
+    \begin{aligned}
+    \frac{1}{4}\big(1 - A_{\mathrm{3D}}\big) \;\ge\;&
+    4\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\tilde\phi(0) \right\rangle_\perp
+    - \langle\!\langle \tilde\phi, \mathcal{K}_- \tilde\phi \rangle\!\rangle
+    - \|\mathbf{q}\|^2 \\
+    &- 2\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big(\tilde\phi(0)^2 + \tilde\phi(L)^2\big) \right\rangle_\perp.
+    \end{aligned}
+  \end{equation}
+  \item \textbf{(Void-Safe Primal Upper Bound)} For every even-parity trial function $\tilde\psi \in W^2_{\mathrm{even}}(\Omega \times S^2)$ for which there exists $\mathbf{r} \in L^2_{\mathrm{odd}}(\Omega\times S^2)$ satisfying $\mathcal{K}_-^{1/2} \mathbf{r} = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\psi$ a.e.\ in $\Omega\times S^2$ (requiring only finite weighted energy $\|\mathbf{r}\|^2 < \infty$; in particular, the representative $\mathbf{r}$ may be chosen to vanish on $\{\chi_{\mathrm{tr}} = 0\}$ whenever $\tilde\psi$ is isotropic and $\nabla\tilde\psi = 0$ a.e.\ on $\{\chi_{\mathrm{tr}} = 0\}$):
+  \begin{equation}\label{eq:primal-ub}
+    \frac{1}{4}\big(1 - A_{\mathrm{3D}}\big) \;\le\;
+    \langle\!\langle \tilde\psi, \mathcal{K}_+ \tilde\psi \rangle\!\rangle
+    + \|\mathbf{r}\|^2
+    + 2\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big((1 - \tilde\psi(0))^2 + \tilde\psi(L)^2\big) \right\rangle_\perp.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first evaluate the boundary terms on both faces of the slab.
+\begin{enumerate}
+  \item \emph{Boundary conditions in parity variables.} For $\mu > 0$, \eqref{eq:slab-bc} at $z = 0$ gives $\psi(0, \hat{\boldsymbol{\Omega}}) + \phi(0, \hat{\boldsymbol{\Omega}}) = 1$, hence $\psi(0) = 1 - \phi(0)$ and the reflected intensity in the $-\hat{\boldsymbol{\Omega}}$ direction is $I(0, -\hat{\boldsymbol{\Omega}}) = \psi(0) - \phi(0) = 1 - 2\phi(0)$. At $z = L$ for $\mu > 0$, $-\hat{\boldsymbol{\Omega}}$ has $-\mu < 0$, so \eqref{eq:slab-bc} gives $I(L, -\hat{\boldsymbol{\Omega}}) = \psi(L, \hat{\boldsymbol{\Omega}}) - \phi(L, \hat{\boldsymbol{\Omega}}) = 0$, hence $\psi(L) = \phi(L)$ and $I(L, \hat{\boldsymbol{\Omega}}) = 2\phi(L)$.
+  \item \emph{Net flux identity at $z = 0$.} Integrating $I(0, -\hat{\boldsymbol{\Omega}}) = 1 - 2\phi(0, \hat{\boldsymbol{\Omega}})$ over $\mu > 0$:
+  \begin{equation*}
+    \pi A_{\mathrm{3D}} = \left\langle \int_{\mu > 0} \mu\big(1 - 2\phi(0, \hat{\boldsymbol{\Omega}})\big)\,d\Omega \right\rangle_\perp
+    = \pi - 8\pi \left\langle \int_{\mu > 0} \frac{d\Omega}{4\pi}\,\mu\,\phi(0) \right\rangle_\perp,
+  \end{equation*}
+  whence
+  \begin{equation}\label{eq:flux0-id}
+    2 \left\langle \int_{\mu > 0} \frac{d\Omega}{4\pi}\,\mu\,\phi(0) \right\rangle_\perp = \frac{1}{4}\big(1 - A_{\mathrm{3D}}\big).
+  \end{equation}
+  (Similarly, at $z = L$, $T_{\mathrm{3D}} = 8\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\mu\phi(L)\rangle_\perp$.)
+  \item \emph{Green's integration-by-parts identity on $\Omega$.} For any $f \in W^2_{\mathrm{even}}(\Omega\times S^2)$ and $g \in W^2_{\mathrm{odd}}(\Omega\times S^2)$, the product $fg$ is odd in $\hat{\boldsymbol{\Omega}}$, so $\hat{\boldsymbol{\Omega}}\,fg$ is even in $\hat{\boldsymbol{\Omega}}$. Integrating $\nabla\cdot(\hat{\boldsymbol{\Omega}}\,fg) = (\hat{\boldsymbol{\Omega}}\cdot\nabla f)g + f(\hat{\boldsymbol{\Omega}}\cdot\nabla g)$ over $\Omega$ and applying the divergence theorem: the lateral boundary integrals on $\partial\mathbb{T}^2_{L_x,L_y}\times(0,L)$ cancel identically by horizontal periodicity; the top face ($z=L$, outward normal $+\hat{\mathbf{z}}$) contributes $+\langle \int_{S^2}\frac{d\Omega}{4\pi}\mu f(L)g(L)\rangle_\perp$; the bottom face ($z=0$, outward normal $-\hat{\mathbf{z}}$) contributes $-\langle \int_{S^2}\frac{d\Omega}{4\pi}\mu f(0)g(0)\rangle_\perp$. Since $\mu fg$ is even in $\hat{\boldsymbol{\Omega}}$, $\int_{S^2} = 2\int_{\mu > 0}$, yielding
+  \begin{equation}\label{eq:ibp-parity}
+    \langle\!\langle \hat{\boldsymbol{\Omega}}\cdot\nabla f,\, g \rangle\!\rangle + \langle\!\langle f,\, \hat{\boldsymbol{\Omega}}\cdot\nabla g \rangle\!\rangle
+    = 2\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big(f(L)g(L) - f(0)g(0)\big) \right\rangle_\perp.
+  \end{equation}
+  \item \emph{Proof of Part 1 (Exact Dissipation Identity).} Pair the first equation of \eqref{eq:parity-system} with $\psi$ and the second with $\phi$, add them, and apply \eqref{eq:ibp-parity} with $(f, g) = (\psi, \phi)$:
+  \begin{equation*}
+    \langle\!\langle \psi, \mathcal{K}_+\psi \rangle\!\rangle + \langle\!\langle \phi, \mathcal{K}_-\phi \rangle\!\rangle
+    = 2\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big(\psi(0)\phi(0) - \psi(L)\phi(L)\big) \right\rangle_\perp.
+  \end{equation*}
+  Substituting $\psi(0) = 1 - \phi(0)$ and $\psi(L) = \phi(L)$ from Step~1 gives $\psi(0)\phi(0) - \psi(L)\phi(L) = \phi(0) - \phi(0)^2 - \phi(L)^2$. Rearranging and invoking \eqref{eq:flux0-id} yields \eqref{eq:dissipation-id}.
+  \item \emph{Proof of Part 2 (Void-Safe Dual Lower Bound).} Let $\tilde\phi \in W^2_{\mathrm{odd}}(\Omega\times S^2)$ and $\mathbf{q} \in L^2_{\mathrm{even}}(\Omega\times S^2)$ satisfy $\mathcal{K}_+^{1/2}\mathbf{q} = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi$ a.e. Since $\mathcal{K}_\pm^{1/2}$ are bounded, self-adjoint operators on $L^2_{\mathrm{even/odd}}(\Omega\times S^2)$, we have $\mathcal{K}_-^{1/2}(\phi - \tilde\phi) \in L^2_{\mathrm{odd}}$ and $\mathcal{K}_+^{1/2}\psi + \mathbf{q} \in L^2_{\mathrm{even}}$, whence
+  \begin{align*}
+    0 \;\le\;& \|\mathcal{K}_-^{1/2}(\phi - \tilde\phi)\|^2
+      + \|\mathcal{K}_+^{1/2}\psi + \mathbf{q}\|^2 \\
+      &+ 2\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big((\phi(0)-\tilde\phi(0))^2 + (\phi(L)-\tilde\phi(L))^2\big) \right\rangle_\perp.
+  \end{align*}
+  Expanding the right-hand side via $\|\mathcal{K}_+^{1/2}\psi\|^2 = \langle\!\langle\psi, \mathcal{K}_+\psi\rangle\!\rangle$, $\|\mathcal{K}_-^{1/2}\phi\|^2 = \langle\!\langle\phi, \mathcal{K}_-\phi\rangle\!\rangle$, and \eqref{eq:dissipation-id} gives
+  \begin{align*}
+    0 \;\le\;& \frac{1}{4}(1 - A_{\mathrm{3D}})
+      + \langle\!\langle \tilde\phi, \mathcal{K}_-\tilde\phi \rangle\!\rangle
+      + \|\mathbf{q}\|^2
+      + 2\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big(\tilde\phi(0)^2 + \tilde\phi(L)^2\big) \right\rangle_\perp \\
+    & - 2\langle\!\langle \tilde\phi, \mathcal{K}_-\phi \rangle\!\rangle
+      + 2\langle\!\langle \mathcal{K}_+^{1/2}\psi, \mathbf{q} \rangle\!\rangle
+      - 4\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big(\tilde\phi(0)\phi(0) + \tilde\phi(L)\phi(L)\big) \right\rangle_\perp.
+  \end{align*}
+  In the bulk cross terms, self-adjointness of bounded $\mathcal{K}_+^{1/2}$ yields $\langle\!\langle \mathcal{K}_+^{1/2}\psi, \mathbf{q}\rangle\!\rangle = \langle\!\langle \psi, \mathcal{K}_+^{1/2}\mathbf{q}\rangle\!\rangle = \langle\!\langle \psi, \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi\rangle\!\rangle$, while \eqref{eq:parity-system} gives $\mathcal{K}_-\phi = -\hat{\boldsymbol{\Omega}}\cdot\nabla\psi$. Applying \eqref{eq:ibp-parity} with $(f, g) = (\psi, \tilde\phi)$ gives
+  \begin{align*}
+    -2\langle\!\langle \tilde\phi, \mathcal{K}_-\phi \rangle\!\rangle + 2\langle\!\langle \mathcal{K}_+^{1/2}\psi, \mathbf{q} \rangle\!\rangle
+    &= 2\Big(\langle\!\langle \hat{\boldsymbol{\Omega}}\cdot\nabla\psi, \tilde\phi \rangle\!\rangle + \langle\!\langle \psi, \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi \rangle\!\rangle\Big) \\
+    &= 4\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big(\psi(L)\tilde\phi(L) - \psi(0)\tilde\phi(0)\big) \right\rangle_\perp.
+  \end{align*}
+  Adding the boundary cross terms using $\psi(L) - \phi(L) = 0$ and $-\psi(0) - \phi(0) = -1$ leaves solely $-4\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\mu\tilde\phi(0)\rangle_\perp$. Rearranging yields \eqref{eq:dual-lb}.
+  \item \emph{Proof of Part 3 (Void-Safe Primal Upper Bound).} Let $\tilde\psi \in W^2_{\mathrm{even}}(\Omega\times S^2)$ and $\mathbf{r} \in L^2_{\mathrm{odd}}(\Omega\times S^2)$ satisfy $\mathcal{K}_-^{1/2}\mathbf{r} = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\psi$ a.e. Expand the non-negative sum
+  \begin{align*}
+    0 \;\le\;& \|\mathcal{K}_+^{1/2}(\psi - \tilde\psi)\|^2
+      + \|\mathcal{K}_-^{1/2}\phi + \mathbf{r}\|^2 \\
+      &+ 2\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big((\psi(0)-\tilde\psi(0))^2 + (\psi(L)-\tilde\psi(L))^2\big) \right\rangle_\perp.
+  \end{align*}
+  Using $\psi(0) - \tilde\psi(0) = (1 - \tilde\psi(0)) - \phi(0)$ and $\psi(L) - \tilde\psi(L) = \phi(L) - \tilde\psi(L)$, expand the boundary squares:
+  \begin{align*}
+    (\psi(0)-\tilde\psi(0))^2 + (\psi(L)-\tilde\psi(L))^2
+    =\;& \phi(0)^2 + \phi(L)^2 + (1-\tilde\psi(0))^2 + \tilde\psi(L)^2 \\
+    &- 2\phi(0)(1-\tilde\psi(0)) - 2\phi(L)\tilde\psi(L).
+  \end{align*}
+  Substitute \eqref{eq:dissipation-id} for the $(\psi,\phi)$-quadratic terms, and evaluate the bulk cross terms via $\mathcal{K}_+\psi = -\hat{\boldsymbol{\Omega}}\cdot\nabla\phi$, $\langle\!\langle \mathcal{K}_-^{1/2}\phi, \mathbf{r}\rangle\!\rangle = \langle\!\langle \phi, \mathcal{K}_-^{1/2}\mathbf{r}\rangle\!\rangle = \langle\!\langle \phi, \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\psi\rangle\!\rangle$, and \eqref{eq:ibp-parity} with $(f, g) = (\tilde\psi, \phi)$:
+  \begin{align*}
+    -2\langle\!\langle \tilde\psi, \mathcal{K}_+\psi \rangle\!\rangle + 2\langle\!\langle \mathcal{K}_-^{1/2}\phi, \mathbf{r} \rangle\!\rangle
+    &= 2\Big(\langle\!\langle \tilde\psi, \hat{\boldsymbol{\Omega}}\cdot\nabla\phi \rangle\!\rangle + \langle\!\langle \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\psi, \phi \rangle\!\rangle\Big) \\
+    &= 4\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\big(\tilde\psi(L)\phi(L) - \tilde\psi(0)\phi(0)\big) \right\rangle_\perp.
+  \end{align*}
+  Adding the boundary cross terms $-4\langle\int_{\mu>0}\frac{d\Omega}{4\pi}\mu(\phi(0) - \tilde\psi(0)\phi(0) + \tilde\psi(L)\phi(L))\rangle_\perp$ cancels all $\tilde\psi\phi$ terms identically and leaves $-4\langle\int_{\mu>0}\frac{d\Omega}{4\pi}\mu\phi(0)\rangle_\perp = -\frac{1}{2}(1 - A_{\mathrm{3D}})$ by \eqref{eq:flux0-id}. Combining $+\frac{1}{4}(1 - A_{\mathrm{3D}}) - \frac{1}{2}(1 - A_{\mathrm{3D}}) = -\frac{1}{4}(1 - A_{\mathrm{3D}})$ and rearranging gives \eqref{eq:primal-ub}.
+\end{enumerate}
+\end{proof}
+
+\section{Theorem 1: Rigorous 3D Clumpy and Anisotropic Scattering Law}
+\label{sec:thm1}
+
+\begin{theorem}[3D Clumpy, Void-Containing, and Anisotropic Scattering Law]\label{thm:slab-3d}
+Under the hypotheses of Lemma~\ref{lem:void-safe-pd}, define the mean optical depth $\bar\tau := \int_0^L \langle\chi\rangle_\perp\,dz$, mean transport optical depth $\bar\tau_{\mathrm{tr}} := \int_0^L \langle\chi_{\mathrm{tr}}\rangle_\perp\,dz$, harmonic transport optical depth $\tau_{\mathrm{tr}, H} := \int_0^L \langle \chi_{\mathrm{tr}}(\cdot, z)^{-1}\rangle_\perp^{-1}\,dz$ (with $\langle \chi_{\mathrm{tr}}^{-1}\rangle_\perp^{-1} := 0$ whenever $\chi_{\mathrm{tr}}(\cdot, z)^{-1} \notin L^1(\mathbb{T}^2)$), and the finite-energy admissible class
+\begin{equation*}
+  \begin{aligned}
+  \mathcal{U}(\chi_{\mathrm{tr}}) := \Big\{ u \in H^1(\Omega) :\;& u|_{z=0}=0,\; u|_{z=L}=1,\; \nabla u = 0\text{ a.e.\ on }\{\chi_{\mathrm{tr}}=0\}, \\
+  & E[u] := \frac{1}{A_\perp}\int_\Omega \frac{|\nabla u(\mathbf{x})|^2}{\chi_{\mathrm{tr}}(\mathbf{x})}\,d^3x < \infty \Big\},
+  \end{aligned}
+\end{equation*}
+adopting the convention $0/0 := 0$ in the integrand. Define the 3D homogenized diffusion resistance
+\begin{equation}\label{eq:tau-eff-3d}
+  \tau_{\mathrm{tr}}^{\mathrm{eff}} := \left( \inf_{u \in \mathcal{U}(\chi_{\mathrm{tr}})} E[u] \right)^{-1}
+  \;\ge\; \tau_{\mathrm{tr}, H},
+\end{equation}
+with $\tau_{\mathrm{tr}}^{\mathrm{eff}} := 0$ whenever $\mathcal{U}(\chi_{\mathrm{tr}}) = \emptyset$. Thus $\tau_{\mathrm{tr}}^{\mathrm{eff}} > 0$ (yielding a strictly sub-unity ceiling below) if and only if $\mathcal{U}(\chi_{\mathrm{tr}}) \neq \emptyset$. (Topological non-percolation of $\{\chi_{\mathrm{tr}} = 0\}$ is not by itself sufficient for arbitrary measurable coefficients---e.g., $\chi_{\mathrm{tr}}(x,y,z) = x$ on $(0,1)^3$ has no vacuum set yet $\mathcal{U}(\chi_{\mathrm{tr}}) = \emptyset$ because $\int_0^1 x^{-1}\,dx = \infty$---whereas a sufficient condition for $\tau_{\mathrm{tr}}^{\mathrm{eff}} > 0$ even when $\tau_{\mathrm{tr},H} = 0$ is $\chi_{\mathrm{tr}} \ge \chi_{\min} > 0$ outside vacuum inclusions $V$ admitting an $H^1(\Omega)$ potential with $u|_{z=0}=0$, $u|_{z=L}=1$, and $\nabla u = 0$ a.e.\ on $V$, such as separated inclusions or staggered blocks that touch only at isolated points.) Define the universal function
+\begin{equation}\label{eq:L-func}
+  L(x) := 4\int_0^1 \frac{\mu^2}{2\mu + x}\,d\mu = 1 - x + \frac{x^2}{2}\ln\!\left(1 + \frac{2}{x}\right) \quad (x > 0), \qquad L(0) := 1.
+\end{equation}
+Then:
+\begin{enumerate}
+  \item \textbf{(Unconditional $P_1$ Lower Bound, Arbitrary Phase Function)} For all $g_\ell(\mathbf{x}) \in [-1, 1]$ and arbitrary vacuum voids,
+  \begin{equation}\label{eq:thm1-p1}
+    1 - A_{\mathrm{3D}} \;\ge\; \frac{4}{3\bar\tau_{\mathrm{tr}} + \frac{9}{2}}.
+  \end{equation}
+  \item \textbf{(Exact Sherman--Morrison Anisotropic Lower Bound)} Define
+  \begin{equation*}
+    g_{\min}^{\mathrm{odd}}(\mathbf{x}) := \min\!\Big(0,\; \inf_{\ell \ge 3\text{ odd}} g_\ell(\mathbf{x})\Big) \in [-1, 0],
+    \qquad
+    \bar\tau_* := \int_0^L \big\langle \chi\big(1 - \omega_0 g_{\min}^{\mathrm{odd}}\big)\big\rangle_\perp\,dz \;\ge\; \bar\tau
+  \end{equation*}
+  (so $\bar\tau_* \equiv \bar\tau$ whenever $g_\ell(\mathbf{x}) \ge 0$ for all odd $\ell \ge 3$, including isotropic, forward--backward symmetric Rayleigh, Eddington, and all Henyey--Greenstein $g \ge 0$ phase functions). Then $1 - \frac{3}{4}(\bar\tau_* - \bar\tau_{\mathrm{tr}})L(\bar\tau_*) > 0$ and
+  \begin{equation}\label{eq:thm1-sm}
+    1 - A_{\mathrm{3D}} \;\ge\; \mathcal{L}_*(\bar\tau_*, \bar\tau_{\mathrm{tr}}) := \frac{L(\bar\tau_*)}{1 - \frac{3}{4}(\bar\tau_* - \bar\tau_{\mathrm{tr}})\,L(\bar\tau_*)}.
+  \end{equation}
+  In particular, for conservative isotropic scattering ($\omega_0 \equiv 1$, $g_\ell \equiv 0$ for all $\ell \ge 1$), $T_{\mathrm{3D}} = 1 - A_{\mathrm{3D}}$ satisfies
+  \begin{equation}\label{eq:thm1-iso}
+    T_{\mathrm{3D}}[\chi] \;\ge\; L(\bar\tau) = 1 - \bar\tau + \frac{\bar\tau^2}{2}\ln\!\left(1 + \frac{2}{\bar\tau}\right), \qquad
+    A_{\mathrm{3D}}[\chi] \;\le\; \bar\tau - \frac{\bar\tau^2}{2}\ln\!\left(1 + \frac{2}{\bar\tau}\right).
+  \end{equation}
+  \item \textbf{(Exact 3D Diffusion-Conductance Upper Bound for Conservative Media $\omega_0 \equiv 1$)}
+  \begin{equation}\label{eq:thm1-ub}
+    T_{\mathrm{3D}}[\chi] \;\le\; \frac{4}{3\tau_{\mathrm{tr}}^{\mathrm{eff}} + 4} \;\le\; \frac{4}{3\tau_{\mathrm{tr}, H} + 4}, \qquad
+    A_{\mathrm{3D}}[\chi] \;\ge\; \frac{3\tau_{\mathrm{tr}}^{\mathrm{eff}}}{3\tau_{\mathrm{tr}}^{\mathrm{eff}} + 4}.
+  \end{equation}
+  \item \textbf{(Double-Asymptotic Sharpness for Horizontally Uniform Conservative Slabs)} For any conservative ($\omega_0 \equiv 1$) horizontally uniform 1D slab ($\tau_{\mathrm{tr}}^{\mathrm{eff}} = \tau_{\mathrm{tr}, H} = \bar\tau_{\mathrm{tr}}$) with a fixed phase function:
+  (a) whenever $\bar\tau_* = \bar\tau$, as $\bar\tau \to 0^+$, $\mathcal{L}_* = 1 - \big(1 - \frac{3}{4}\bar g\big)\bar\tau + O(\bar\tau^2\ln\bar\tau)$ with $\bar g = 1 - \bar\tau_{\mathrm{tr}}/\bar\tau$, matching the exact thin-slab single-scattering slope of $T_{\mathrm{1D}}$ for every linear-anisotropic phase function $p(\mu) = 1 + 3g_1\mu$ and in particular for isotropic scattering ($g_\ell \equiv 0$ for all $\ell \ge 1$; note that vanishing $g_1$ alone is insufficient when $g_3 \neq 0$, e.g.\ $p(\mu) = 1 + a P_3(\mu)$); at $\bar\tau = 0$, $1 \le T_{\mathrm{3D}} \le 1$;
+  (b) as $\bar\tau_{\mathrm{tr}} \to \infty$, both $\mathcal{L}_* = \frac{4}{3\bar\tau_{\mathrm{tr}} + 9/2} + O(\bar\tau_{\mathrm{tr}}^{-3})$ and the primal ceiling $\frac{4}{3\bar\tau_{\mathrm{tr}} + 4}$ squeeze $T_{\mathrm{1D}}(\bar\tau_{\mathrm{tr}})$ to the Eddington--Milne diffusion law $\frac{4}{3\bar\tau_{\mathrm{tr}}}\big(1 + O(\bar\tau_{\mathrm{tr}}^{-1})\big)$ with asymptotic ratio $1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}
+  \item \emph{Spatially constant odd trial reduction.} Choose any $f \in L^2_{\mathrm{odd}}([-1, 1])$ and set $\tilde\phi(\mathbf{x}, \hat{\boldsymbol{\Omega}}) = f(\mu)$, which lies in $W^2_{\mathrm{odd}}(\Omega\times S^2)$ with $\hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi \equiv 0$ (even if $f$ has a jump at $\mu = 0$, no $\mu$-derivative acts on $f$). Hence $\mathbf{q} \equiv 0 \in L^2_{\mathrm{even}}(\Omega\times S^2)$ is admissible in Lemma~\ref{lem:void-safe-pd}(2) with zero $\chi^{-1}$ term. Evaluating the boundary integrals via $\int_{\mu > 0}\frac{d\Omega}{4\pi} = \frac{1}{2}\int_0^1 d\mu$:
+  \begin{equation}\label{eq:thm1-const-phi}
+    \frac{1}{4}\big(1 - A_{\mathrm{3D}}\big) \;\ge\; 2\int_0^1 \mu f(\mu)\,d\mu - 2\int_0^1 \mu f(\mu)^2\,d\mu - \langle\!\langle f, \mathcal{K}_- f \rangle\!\rangle.
+  \end{equation}
+  \item \emph{Proof of Part 1 ($P_1$ bound).} Set $f(\mu) = c\mu$ ($c \in \mathbb{R}$). Since $\mu = P_1(\mu)$ is an eigenfunction of $\mathcal{S}_-$ with eigenvalue $g_1(\mathbf{x})$, we have $\mathcal{K}_- (c\mu) = c\,\chi_{\mathrm{tr}}(\mathbf{x})\mu$, hence $\langle\!\langle f, \mathcal{K}_- f \rangle\!\rangle = c^2 \bar\tau_{\mathrm{tr}} \int_0^1 \mu^2\,d\mu = \frac{1}{3}\bar\tau_{\mathrm{tr}} c^2$. The boundary terms evaluate to $2c\int_0^1 \mu^2\,d\mu - 2c^2\int_0^1 \mu^3\,d\mu = \frac{2}{3}c - \frac{1}{2}c^2$. Maximizing $\frac{2}{3}c - (\frac{1}{2} + \frac{1}{3}\bar\tau_{\mathrm{tr}})c^2$ over $c \in \mathbb{R}$ gives $\frac{(2/3)^2}{4(\frac{1}{2} + \frac{1}{3}\bar\tau_{\mathrm{tr}})} = \frac{1}{3\bar\tau_{\mathrm{tr}} + 9/2}$. Multiplying by $4$ yields \eqref{eq:thm1-p1}.
+  \item \emph{Proof of Part 2 (Sherman--Morrison anisotropic bound).} Expand any $f \in L^2_{\mathrm{odd}}([-1, 1])$ in odd Legendre polynomials $f(\mu) = \sum_{\ell \ge 1\text{ odd}} a_\ell P_\ell(\mu)$, where $\int_0^1 P_\ell(\mu)^2\,d\mu = \frac{1}{2\ell+1}$ and $a_1 = 3\int_0^1 \mu f(\mu)\,d\mu$. Pointwise in $\mathbf{x}$, for $\ell = 1$ we have $\chi(\mathbf{x})(1 - \omega_0(\mathbf{x})g_1(\mathbf{x})) = \chi_{\mathrm{tr}}(\mathbf{x})$, while for every odd $\ell \ge 3$ we have $\chi(\mathbf{x})(1 - \omega_0(\mathbf{x})g_\ell(\mathbf{x})) \le \chi(\mathbf{x})(1 - \omega_0(\mathbf{x})g_{\min}^{\mathrm{odd}}(\mathbf{x}))$ (with zero division by $\chi$ on voids). Therefore
+  \begin{align*}
+    \langle\!\langle f, \mathcal{K}_- f \rangle\!\rangle
+    &= \frac{a_1^2}{3}\,\bar\tau_{\mathrm{tr}} + \sum_{\ell \ge 3\text{ odd}} \frac{a_\ell^2}{2\ell+1} \int_0^L \langle \chi(1 - \omega_0 g_\ell) \rangle_\perp\,dz \\
+    &\le \frac{a_1^2}{3}\,\bar\tau_{\mathrm{tr}} + \bar\tau_* \sum_{\ell \ge 3\text{ odd}} \frac{a_\ell^2}{2\ell+1}
+    = \bar\tau_* \int_0^1 f(\mu)^2\,d\mu - 3(\bar\tau_* - \bar\tau_{\mathrm{tr}})\left(\int_0^1 \mu f(\mu)\,d\mu\right)^2.
+  \end{align*}
+  Substituting into \eqref{eq:thm1-const-phi} gives the strictly concave quadratic lower bound
+  \begin{equation*}
+    \frac{1}{4}\big(1 - A_{\mathrm{3D}}\big) \;\ge\;
+    2\int_0^1 \mu f(\mu)\,d\mu - \int_0^1 (2\mu + \bar\tau_*) f(\mu)^2\,d\mu + 3(\bar\tau_* - \bar\tau_{\mathrm{tr}})\left(\int_0^1 \mu f(\mu)\,d\mu\right)^2.
+  \end{equation*}
+  For $\bar\tau_* = 0$, bounded non-negative $\chi$ implies $\chi \equiv 0$ a.e.\ ($\bar\tau_{\mathrm{tr}} = 0$), and $f(\mu) = \frac{1}{2}\operatorname{sgn}(\mu)$ yields $1 - A_{\mathrm{3D}} \ge 1 = L(0)$. For $\bar\tau_* > 0$, set $m := \int_0^1 \mu f(\mu)\,d\mu$. The Euler--Lagrange equation for the unique maximizer $f_* \in L^2_{\mathrm{odd}}([-1, 1])$ is
+  \begin{equation*}
+    (2\mu + \bar\tau_*) f_*(\mu) = \big(1 + 3(\bar\tau_* - \bar\tau_{\mathrm{tr}}) m\big)\,\mu
+    \implies f_*(\mu) = \big(1 + 3(\bar\tau_* - \bar\tau_{\mathrm{tr}}) m\big)\,\frac{\mu}{2\mu + \bar\tau_*}.
+  \end{equation*}
+  Multiplying by $\mu$ and integrating over $[0, 1]$ yields $m = \big(1 + 3(\bar\tau_* - \bar\tau_{\mathrm{tr}}) m\big)\frac{L(\bar\tau_*)}{4}$, where $4\int_0^1 \frac{\mu^2}{2\mu + x}\,d\mu = \int_0^1 (2\mu - x + \frac{x^2}{2\mu + x})\,d\mu = 1 - x + \frac{x^2}{2}\ln(1 + 2/x) = L(x)$. Since $2\mu + \bar\tau_* > \bar\tau_*$ on $(0, 1]$,
+  \begin{equation*}
+    \frac{3}{4}(\bar\tau_* - \bar\tau_{\mathrm{tr}})L(\bar\tau_*) \;\le\; \frac{3}{4}\bar\tau_* L(\bar\tau_*) = 3\int_0^1 \frac{\bar\tau_* \mu^2}{2\mu + \bar\tau_*}\,d\mu < 3\int_0^1 \mu^2\,d\mu = 1,
+  \end{equation*}
+  proving strict positivity of $1 - \frac{3}{4}(\bar\tau_* - \bar\tau_{\mathrm{tr}})L(\bar\tau_*)$ (and strict concavity of the quadratic functional by Cauchy--Schwarz, including when $\bar\tau_* < \bar\tau_{\mathrm{tr}}$ or $\bar\tau_{\mathrm{tr}} = 0$). Solving for $m$ and evaluating the quadratic form at its stationary point $f_*$ gives $\frac{1}{4}(1 - A_{\mathrm{3D}}) \ge m = \frac{L(\bar\tau_*)/4}{1 - \frac{3}{4}(\bar\tau_* - \bar\tau_{\mathrm{tr}})L(\bar\tau_*)}$, yielding \eqref{eq:thm1-sm}.
+  \item \emph{Proof of Part 3 (3D diffusion-conductance upper bound).} Assume $\omega_0 \equiv 1$, so $T_{\mathrm{3D}} = 1 - A_{\mathrm{3D}}$ and $\mathcal{K}_+ \tilde\psi \equiv 0$ for any angle-independent $\tilde\psi(\mathbf{x})$. If $\tau_{\mathrm{tr}}^{\mathrm{eff}} = 0$, then \eqref{eq:thm1-ub} reduces to $T_{\mathrm{3D}} \le 1$, which holds by flux conservation ($A_{\mathrm{3D}} \ge 0$ for non-negative boundary traces, or directly via $\tilde\psi \equiv \frac{1}{2}$, $\mathbf{r} \equiv 0$ in \eqref{eq:primal-ub}). Otherwise, let $u \in \mathcal{U}(\chi_{\mathrm{tr}})$ have finite energy $E[u] < \infty$. For constants $c_0, c_L \in \mathbb{R}$, set $\tilde\psi(\mathbf{x}) := c_0 + (c_L - c_0) u(\mathbf{x}) \in W^2_{\mathrm{even}}(\Omega\times S^2)$ (since $u \in H^1(\Omega)$ has constant boundary traces $0$ and $1$). Define
+  \begin{equation*}
+    \mathbf{r}(\mathbf{x}, \hat{\boldsymbol{\Omega}}) :=
+    \begin{cases}
+      (c_L - c_0)\,\chi_{\mathrm{tr}}(\mathbf{x})^{-1/2}\,\big(\hat{\boldsymbol{\Omega}}\cdot\nabla u(\mathbf{x})\big) & \text{if } \chi_{\mathrm{tr}}(\mathbf{x}) > 0, \\
+      0 & \text{if } \chi_{\mathrm{tr}}(\mathbf{x}) = 0.
+    \end{cases}
+  \end{equation*}
+  Because $\int_{S^2}\frac{d\Omega}{4\pi}(\hat{\boldsymbol{\Omega}}\cdot\mathbf{v})^2 = \frac{1}{3}|\mathbf{v}|^2$, we have $\|\mathbf{r}\|^2 = \frac{1}{3}(c_L - c_0)^2 E[u] < \infty$, so $\mathbf{r} \in L^2_{\mathrm{odd}}(\Omega\times S^2)$ (requiring no $\chi_{\mathrm{tr}}^{-2}$ integrability). Moreover, $\hat{\boldsymbol{\Omega}}\cdot\nabla u(\mathbf{x})$ is a pure $\ell = 1$ spherical harmonic at each $\mathbf{x}$, so $\mathcal{K}_-^{1/2}\mathbf{r} = \chi_{\mathrm{tr}}^{1/2}\mathbf{r} = (c_L - c_0)\hat{\boldsymbol{\Omega}}\cdot\nabla u = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\psi$ a.e.\ on $\{\chi_{\mathrm{tr}} > 0\}$, while both sides vanish a.e.\ on $\{\chi_{\mathrm{tr}} = 0\}$ since $\nabla u = 0$ a.e.\ there. Applying Lemma~\ref{lem:void-safe-pd}(3) with $2\int_{\mu > 0}\frac{d\Omega}{4\pi}\mu = \frac{1}{2}$ yields
+  \begin{equation*}
+    \frac{1}{4} T_{\mathrm{3D}} \;\le\; \frac{1}{3}(c_L - c_0)^2 E[u] + \frac{1}{2}(1 - c_0)^2 + \frac{1}{2} c_L^2.
+  \end{equation*}
+  Minimizing over $c_0, c_L \in \mathbb{R}$ via $x_1 = 1 - c_0$, $x_2 = c_0 - c_L$, $x_3 = c_L$ ($x_1 + x_2 + x_3 = 1$), Cauchy--Schwarz gives $\frac{1}{2}x_1^2 + \frac{E[u]}{3}x_2^2 + \frac{1}{2}x_3^2 \ge (4 + 3 E[u]^{-1})^{-1}$, attained at $x_1 = x_3 = \frac{2}{4 + 3 E[u]^{-1}}$. Multiplying by $4$ and taking the infimum over $u \in \mathcal{U}(\chi_{\mathrm{tr}})$ yields $T_{\mathrm{3D}} \le \frac{4}{3\tau_{\mathrm{tr}}^{\mathrm{eff}} + 4}$. Finally, if $\tau_{\mathrm{tr},H} > 0$, choosing the Lipschitz 1D function $u(z) := \tau_{\mathrm{tr},H}^{-1}\int_0^z \langle\chi_{\mathrm{tr}}(\cdot, s)^{-1}\rangle_\perp^{-1}\,ds \in \mathcal{U}(\chi_{\mathrm{tr}})$ (whose derivative vanishes a.e.\ wherever $\chi_{\mathrm{tr},H}(s) = 0$) gives $E[u] = \tau_{\mathrm{tr},H}^{-1}$, proving $\tau_{\mathrm{tr}}^{\mathrm{eff}} \ge \tau_{\mathrm{tr}, H}$ and completing \eqref{eq:thm1-ub}.
+  \item \emph{Proof of Part 4 (Asymptotics).} As $x \to 0^+$, $L(x) = 1 - x + \frac{x^2}{2}\ln(2/x) + O(x^3)$, so for $\bar\tau_* = \bar\tau$ and $\bar\tau - \bar\tau_{\mathrm{tr}} = \bar g\bar\tau$, $\mathcal{L}_* = \frac{1 - \bar\tau + O(\bar\tau^2\ln\bar\tau)}{1 - \frac{3}{4}\bar g\bar\tau + O(\bar\tau^2)} = 1 - (1 - \frac{3}{4}\bar g)\bar\tau + O(\bar\tau^2\ln\bar\tau)$. For a 1D slab with linear-anisotropic phase function $p(\mu) = 1 + 3g_1\mu$, first-order single scattering gives $R_{\mathrm{1D}}(\bar\tau) = \bar\tau\int_0^1 d\mu\int_0^1 (1 - 3g_1\mu\mu')\,d\mu' + o(\bar\tau) = (1 - \frac{3}{4}g_1)\bar\tau + o(\bar\tau)$, matching the slope identically (whereas higher odd moments $g_3, g_5, \dots$ shift the first-order reflection slope by $-\sum_{\ell \ge 3\text{ odd}}(2\ell+1)g_\ell(\int_0^1 P_\ell\,d\mu)^2$). As $x \to \infty$, expanding $\ln(1 + 2/x) = \frac{2}{x} - \frac{2}{x^2} + \frac{8}{3x^3} - \frac{4}{x^4} + O(x^{-5})$ gives $L(x) = \frac{4}{3x} - \frac{2}{x^2} + O(x^{-3})$, whence $L(x)^{-1} = \frac{3}{4}x + \frac{9}{8} + O(x^{-1})$. Substituting into \eqref{eq:thm1-sm} and using $\bar\tau_* \ge \bar\tau \ge \frac{1}{2}\bar\tau_{\mathrm{tr}}$ yields
+  \begin{equation*}
+    \mathcal{L}_* = \frac{1}{L(\bar\tau_*)^{-1} - \frac{3}{4}(\bar\tau_* - \bar\tau_{\mathrm{tr}})}
+    = \frac{4}{3\bar\tau_{\mathrm{tr}} + \frac{9}{2} + O(\bar\tau_*^{-1})}
+    = \frac{4}{3\bar\tau_{\mathrm{tr}} + \frac{9}{2}} + O(\bar\tau_{\mathrm{tr}}^{-3}).
+  \end{equation*}
+  Together with the primal upper bound $T_{\mathrm{1D}} \le \frac{4}{3\bar\tau_{\mathrm{tr}} + 4}$, this squeezes $T_{\mathrm{1D}}(\bar\tau_{\mathrm{tr}})$ to $\frac{4}{3\bar\tau_{\mathrm{tr}}}(1 + O(\bar\tau_{\mathrm{tr}}^{-1}))$ (consistent with the classical Milne extrapolation asymptotic $T_{\mathrm{1D}} = \frac{4}{3\bar\tau_{\mathrm{tr}} + 6q_\infty + o(1)}$, where $q_\infty$ is the Milne Hopf extrapolation length in transport mean free paths, $q_\infty \approx 0.710446$ for isotropic scattering~\cite{Chandrasekhar1950}), with asymptotic ratio $1$ as $\bar\tau_{\mathrm{tr}} \to \infty$.
+\end{enumerate}
+\end{proof}
+
+\section{Theorem 2: Rigorous 3D Non-Conservative Absorption, Bond Albedo, and Kirchhoff Thermal-Emission Law}
+\label{sec:thm2}
+
+\begin{theorem}[3D Absorption--Scattering Separation, Thermal Emission, and Semi-Infinite Planetary Bond Albedo]\label{thm:noncons}
+Let $\Omega = \mathbb{T}^2_{L_x, L_y} \times (0, L)$ have bounded measurable $\chi \in L^\infty(\Omega)$ ($\chi \ge 0$), $\omega_0 \in L^\infty(\Omega)$ ($0 \le \omega_0 \le 1$), jointly measurable normalized $p(\mathbf{x}, \cdot)$, absorption optical depth $\bar\tau_a := \int_0^L \langle\chi_a\rangle_\perp\,dz$, and two-sided average reflectance $\bar R_{\mathrm{3D}} := \frac{1}{2}(R_0 + R_L)$ and absorptance $\bar{\mathcal{A}}_{\mathrm{3D}} := \frac{1}{2}(\mathcal{A}_0 + \mathcal{A}_L) = 1 - \bar R_{\mathrm{3D}} - T_{\mathrm{3D}}$ (where $R_0, R_L$ are the hemispherical reflectances from $z=0$ and $z=L$, and $T_{0\to L} = T_{L\to 0} = T_{\mathrm{3D}}$ by reciprocity). Let $I_0$ and $I_L$ denote the solutions of \eqref{eq:rte-main} with incoming intensity $1$ on the face $z = 0$, respectively $z = L$, and $0$ on the other face, and let $I_S := I_0 + I_L$ be the symmetric solution.
+\begin{enumerate}
+  \item \textbf{(Void-Safe Absorptance \& Kirchhoff Thermal-Emission Ceilings)} For every admissible solution in $W^2(\Omega\times S^2)$ (including arbitrary vacuum voids),
+  \begin{equation}\label{eq:thm2-abs-voidsafe}
+    \bar{\mathcal{A}}_{\mathrm{3D}} \;\le\; \min\!\left(1,\; \frac{2\bar\tau_a}{1 + \bar\tau_a}\right),
+  \end{equation}
+  and for every non-negative physical symmetric solution ($I_S \ge 0$ a.e.), the exponential ceiling (strictly sharper than \eqref{eq:thm2-abs-voidsafe} for every finite $\bar\tau_a > 0$, agreeing at $\bar\tau_a = 0$) holds:
+  \begin{equation}\label{eq:thm2-abs-exp}
+    \bar{\mathcal{A}}_{\mathrm{3D}} \;\le\; 1 - e^{-2\bar\tau_a} \;\le\; \min\!\left(1,\; \frac{2\bar\tau_a}{1 + \bar\tau_a}\right),
+  \end{equation}
+  which remains strictly below $1$ for every finite $\bar\tau_a < \infty$ and generalizes the classical pure-absorption Jensen bound $1 - 2E_3(\bar\tau_a) \le 1 - e^{-2\bar\tau_a}$ to arbitrary 3D multiple scattering (reflecting the mean-chord-length invariance $\bar\ell = 2L$ under isotropic diffuse illumination~\cite{BardsleyDubi1981,Savo2017}, extended here to spatially varying absorption $\chi_a(\mathbf{x})$ and arbitrary anisotropic scattering). By 3D Kirchhoff reciprocity, the face-averaged monochromatic (or gray) flux emitted by an isothermal 3D slab at temperature $T_0$ satisfies $\bar F_{\mathrm{emit}} := \frac{1}{2}(F_{\mathrm{emit}}(0) + F_{\mathrm{emit}}(L)) = \pi B(T_0)\bar{\mathcal{A}}_{\mathrm{3D}} \le \pi B(T_0)(1 - e^{-2\bar\tau_a})$, whose ceiling matches $2\pi B(T_0)\bar\tau_a$ with asymptotic ratio $1$ as $\bar\tau_a \to 0^+$.
+  \item \textbf{(Diffusive Absorptance Ceiling and Separate $T_{\mathrm{3D}}, \bar R_{\mathrm{3D}}$ Bounds)} Whenever $\langle\chi_a(\cdot, z)\rangle_\perp \le \bar\chi_a$ and $\langle\chi_{\mathrm{tr}}(\cdot, z)^{-1}\rangle_\perp^{-1} \ge \chi_{\mathrm{tr}, H} > 0$ for a.e.\ $z \in (0, L)$, set $\kappa := \sqrt{3\bar\chi_a\chi_{\mathrm{tr}, H}}$ and $B_c := \frac{2}{\sqrt{3}}\sqrt{\bar\chi_a/\chi_{\mathrm{tr}, H}}\,\tanh(\kappa L/2)$ (with $B_c := 0$ if $\bar\chi_a = 0$). Then, for any non-negative symmetric solution ($I_S \ge 0$ a.e.),
+  \begin{equation}\label{eq:thm2-abs-diff}
+    \bar{\mathcal{A}}_{\mathrm{3D}} \;\le\; \mathcal{A}_{\mathrm{ub}} := \min\!\left(1 - e^{-2\bar\tau_a},\; \frac{2 B_c}{1 + B_c}\right)
+    \;\le\; \min\!\left(1,\; \frac{2 B_c}{1 + B_c},\; \frac{2\bar\tau_a}{1 + \bar\tau_a}\right)
+  \end{equation}
+  (without positivity $I_S \ge 0$, replace $1 - e^{-2\bar\tau_a}$ by $\min(1, \frac{2\bar\tau_a}{1+\bar\tau_a})$; when the diffusive hypothesis $\chi_{\mathrm{tr},H} > 0$ fails, omit $\frac{2B_c}{1+B_c}$). Moreover, unconditionally (including vacuum voids),
+  \begin{equation}\label{eq:thm2-antisym}
+    1 - \bar R_{\mathrm{3D}} + T_{\mathrm{3D}} \;\ge\; 2\,\mathcal{L}_*(\bar\tau_*, \bar\tau_{\mathrm{tr}}),
+  \end{equation}
+  which separates transmittance and reflectance cleanly:
+  \begin{equation}\label{eq:thm2-separate}
+    T_{\mathrm{3D}} \;\ge\; \max\!\left(0,\; \mathcal{L}_*(\bar\tau_*, \bar\tau_{\mathrm{tr}}) - \frac{1}{2}\mathcal{A}_{\mathrm{ub}}\right), \qquad
+    \bar R_{\mathrm{3D}} \;\le\; 1 - \mathcal{L}_*(\bar\tau_*, \bar\tau_{\mathrm{tr}}) - \frac{1}{2}\bar{\mathcal{A}}_{\mathrm{3D}} \;\le\; 1 - \mathcal{L}_*(\bar\tau_*, \bar\tau_{\mathrm{tr}}),
+  \end{equation}
+  where the $0$ floors in \eqref{eq:thm2-separate}, and in \eqref{eq:thm2-semiinf} below, hold unconditionally by the outgoing boundary-trace positivity of Section~\ref{sec:setup-lemma0} (and interior positivity $I_0, I_S \ge 0$ a.e.\ holds automatically on planar slabs for every $W^2$ solution with non-negative incoming boundary data by the characteristic argument of Section~\ref{sec:setup-lemma0}).
+  \item \textbf{(Exact 3D Clumpy Semi-Infinite Planetary Bond Albedo Sandwich, $L = \infty$)} Let $\Omega_\infty = \mathbb{T}^2_{L_x,L_y} \times (0, \infty)$ have bounded measurable $\chi, \omega_0 \in L^\infty(\Omega_\infty)$ with uniformly layer-bounded horizontal means $\langle\chi_a(\cdot, z)\rangle_\perp \le \bar\chi_a$, $\langle\chi_{\mathrm{tr}}(\cdot, z)^{-1}\rangle_\perp^{-1} \ge \chi_{\mathrm{tr}, H} > 0$, $\langle\chi_{\mathrm{tr}}(\cdot, z)\rangle_\perp \le \bar\chi_{\mathrm{tr}}$, $\langle\chi_a(\cdot, z)^{-1}\rangle_\perp^{-1} \ge \chi_{a, H} > 0$, and $\langle[\chi(\cdot, z)(1-\omega_0(\cdot, z)g_2(\cdot, z))]^{-1}\rangle_\perp^{-1} \ge \chi_{2, H} > 0$ for a.e.\ $z > 0$ (which excludes vacuum voids and strictly conservative regions since $\chi_{a, H} > 0$, and automatically ensures $\chi_{2,H} \ge \chi_{a,H} > 0$). Let $I \in W^2(\Omega_\infty \times S^2)$ (i.e.\ $I, \hat{\boldsymbol{\Omega}}\cdot\nabla I \in L^2(\Omega_\infty \times S^2)$ with $I|_{z=0} \in L^2(\mathbb{T}^2\times S^2, |\mu|\,dS\,d\Omega)$ and $I|_{z=0,\mu>0} = 1$) be an admissible half-space solution, or alternatively define $A_{\mathrm{3D}} := \lim_{L\to\infty} A_{\mathrm{3D}}(L)$ under the finite-slab limit convention on $\Omega_L = \mathbb{T}^2\times(0, L)$ whenever that limit exists. Then under either convention, the semi-infinite 3D Bond albedo $A_{\mathrm{3D}}$ ($T_{\mathrm{3D}} = 0$) satisfies
+  \begin{equation}\label{eq:thm2-semiinf}
+    \max\!\left(0,\; \frac{\sqrt{3} - 2\sqrt{\bar\chi_a / \chi_{\mathrm{tr}, H}}}{\sqrt{3} + 2\sqrt{\bar\chi_a / \chi_{\mathrm{tr}, H}}}\right)
+    \;\le\; A_{\mathrm{3D}} \;\le\;
+    1 - \frac{16}{9 + 4\sqrt{3\frac{\bar\chi_{\mathrm{tr}}}{\chi_{a, H}} + \frac{12}{5}\frac{\bar\chi_{\mathrm{tr}}}{\chi_{2, H}}}}.
+  \end{equation}
+  For any spatially homogeneous atmosphere ($\bar\chi = \chi_H$) with a fixed non-degenerate phase function (or along any family satisfying $(1-\omega_0)/(1-\omega_0 g_1) \to 0$ and $(1-\omega_0)/(1-\omega_0 g_2) \to 0$), both bounds satisfy $1 - A_{\mathrm{3D}} = \frac{4}{\sqrt{3}}\sqrt{(1-\omega_0)/(1-\omega_0 g_1)}\,(1 + o(1))$, matching Chandrasekhar's exact $H$-function asymptotic~\cite{Chandrasekhar1950} with asymptotic ratio $1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}
+  \item \emph{Hemispherical reciprocity and symmetric/antisymmetric boundary problems.} Let $I_0, I_L \in W^2(\Omega\times S^2)$ solve \eqref{eq:rte-main} under $I_0|_{z=0,\mu>0}=1, I_0|_{z=L,\mu<0}=0$ and $I_L|_{z=0,\mu>0}=0, I_L|_{z=L,\mu<0}=1$. Since $\mathcal{P}\mathcal{S}=\mathcal{S}\mathcal{P}$ and $\mathcal{S}$ is self-adjoint on $L^2(S^2)$, $\tilde I_L := \mathcal{P} I_L$ satisfies $-\hat{\boldsymbol{\Omega}}\cdot\nabla\tilde I_L + \chi\tilde I_L = \chi_s\mathcal{S}\tilde I_L$. Multiplying \eqref{eq:rte-main} for $I_0$ by $\tilde I_L$, subtracting $I_0$ times the equation for $\tilde I_L$, and integrating over $\Omega\times S^2$ cancels the collision terms identically and yields by Green's identity
+  \begin{equation*}
+    0 = \left\langle \int_{S^2}\frac{d\Omega}{4\pi}\,\mu\big(I_0(L,\hat{\boldsymbol{\Omega}}) I_L(L,-\hat{\boldsymbol{\Omega}}) - I_0(0,\hat{\boldsymbol{\Omega}}) I_L(0,-\hat{\boldsymbol{\Omega}})\big) \right\rangle_\perp
+    = \frac{1}{4}\big(T_{0\to L} - T_{L\to 0}\big),
+  \end{equation*}
+  since $I_L(L,-\hat{\boldsymbol{\Omega}})=1$ for $\mu>0$, $I_0(L,\hat{\boldsymbol{\Omega}})=0$ for $\mu<0$, $I_0(0,\hat{\boldsymbol{\Omega}})=1$ for $\mu>0$, and $I_L(0,-\hat{\boldsymbol{\Omega}})=0$ for $\mu<0$. Thus $T_{0\to L} = T_{L\to 0} =: T_{\mathrm{3D}}$. Now define by linearity $I_S := I_0 + I_L$ and $I_A := I_0 - I_L$:
+  \begin{itemize}
+    \item \emph{Problem S (Symmetric):} $I_S|_{z=0,\mu>0} = 1$, $I_S|_{z=L,\mu<0} = 1$. For $\mu > 0$: $\psi_S(0) = 1 - \phi_S(0)$ and $\psi_S(L) = 1 + \phi_S(L)$. The outgoing flux at $z=0$ is $\pi(R_0 + T_{\mathrm{3D}})$ and at $z=L$ is $\pi(R_L + T_{\mathrm{3D}})$, so $2\langle\int_{\mu>0}\frac{d\Omega}{4\pi}\mu(\phi_S(0) - \phi_S(L))\rangle_\perp = \frac{1}{4}(\mathcal{A}_0 + \mathcal{A}_L) = \frac{1}{2}\bar{\mathcal{A}}_{\mathrm{3D}}$. Repeating Steps~4 and 6 of Lemma~\ref{lem:void-safe-pd} yields the exact symmetric primal upper bound: for any $\tilde\psi \in W^2_{\mathrm{even}}(\Omega\times S^2)$ and $\mathbf{r} \in L^2_{\mathrm{odd}}(\Omega\times S^2)$ satisfying $\mathcal{K}_-^{1/2}\mathbf{r} = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\psi$ a.e.,
+    \begin{equation}\label{eq:primal-S}
+      \frac{1}{2}\bar{\mathcal{A}}_{\mathrm{3D}} \;\le\;
+      \langle\!\langle\tilde\psi, \mathcal{K}_+\tilde\psi\rangle\!\rangle + \|\mathbf{r}\|^2
+      + 2\left\langle\int_{\mu>0}\frac{d\Omega}{4\pi}\,\mu\big((1 - \tilde\psi(0))^2 + (1 - \tilde\psi(L))^2\big)\right\rangle_\perp.
+    \end{equation}
+    \item \emph{Problem A (Antisymmetric):} $I_A|_{z=0,\mu>0} = +1$, $I_A|_{z=L,\mu<0} = -1$. For $\mu > 0$: $\psi_A(0) = 1 - \phi_A(0)$ and $\psi_A(L) = -1 + \phi_A(L)$. The net inflow gives $2\langle\int_{\mu>0}\frac{d\Omega}{4\pi}\mu(\phi_A(0) + \phi_A(L))\rangle_\perp = \frac{1}{4}(2 - R_0 - R_L + 2T_{\mathrm{3D}}) = \frac{1}{2}(1 - \bar R_{\mathrm{3D}} + T_{\mathrm{3D}})$. Repeating Step~5 of Lemma~\ref{lem:void-safe-pd} for any spatially constant odd $\tilde\phi(\mu) = f(\mu)$ ($f \in L^2_{\mathrm{odd}}([-1, 1])$, $\mathbf{q} \equiv 0$) yields the void-safe antisymmetric dual bound:
+    \begin{equation}\label{eq:dual-A}
+      \frac{1}{2}\big(1 - \bar R_{\mathrm{3D}} + T_{\mathrm{3D}}\big) \;\ge\;
+      4\int_0^1 \mu f(\mu)\,d\mu - 2\int_0^1 \mu f(\mu)^2\,d\mu - \langle\!\langle f, \mathcal{K}_- f \rangle\!\rangle.
+    \end{equation}
+  \end{itemize}
+  \item \emph{Proof of Part 1 (Void-safe rational and exponential absorptance ceilings).} Plugging a constant $\tilde\psi \equiv c \in \mathbb{R}$ ($\mathbf{r} \equiv 0$) into \eqref{eq:primal-S} gives $\frac{1}{2}\bar{\mathcal{A}}_{\mathrm{3D}} \le c^2\bar\tau_a + (1 - c)^2$; minimizing at $c_* = (1 + \bar\tau_a)^{-1}$ and capping by $1$ yields \eqref{eq:thm2-abs-voidsafe}. For any non-negative solution $I_S \ge 0$ a.e.\ and any $\epsilon > 0$, set $v_\epsilon := I_S + \epsilon \ge \epsilon$. Because $s \mapsto \ln(s+\epsilon)$ is smooth with bounded derivative $(s+\epsilon)^{-1} \le \epsilon^{-1}$ on $[0, \infty)$, $\ln v_\epsilon \in W^2(\Omega\times S^2)$ and $\hat{\boldsymbol{\Omega}}\cdot\nabla\ln v_\epsilon = (\hat{\boldsymbol{\Omega}}\cdot\nabla I_S)/v_\epsilon$. Integrating over $\Omega\times S^2$ with normalized measure $\langle\!\langle\cdot\rangle\!\rangle$, lateral periodic fluxes cancel and Green's identity gives
+  \begin{equation*}
+    \frac{1}{2}\Big(\mathbb{E}_{\mathrm{out}}[\ln(I_S + \epsilon)] - \ln(1 + \epsilon)\Big)
+    = -\left\langle\!\!\left\langle \chi_a \frac{I_S}{I_S + \epsilon} \right\rangle\!\!\right\rangle
+      + \left\langle\!\!\left\langle \chi_s \frac{\mathcal{S} v_\epsilon - v_\epsilon}{v_\epsilon} \right\rangle\!\!\right\rangle,
+  \end{equation*}
+  where $\mathbb{E}_{\mathrm{out}}[\cdot]$ is expectation with respect to the outgoing boundary probability measure $d\nu_{\mathrm{out}} := \frac{1}{2}\big[\frac{|\mu|\,d\Omega}{\pi}|_{z=0,\mu<0} + \frac{\mu\,d\Omega}{\pi}|_{z=L,\mu>0}\big]\frac{dx\,dy}{A_\perp}$ (which satisfies $\mathbb{E}_{\mathrm{out}}[I_S] = \bar R_{\mathrm{3D}} + T_{\mathrm{3D}} = 1 - \bar{\mathcal{A}}_{\mathrm{3D}}$), and we used $\mathcal{S} I_S - I_S = \mathcal{S} v_\epsilon - v_\epsilon$. On the right-hand side, $0 \le I_S/(I_S+\epsilon) \le 1$ gives $-\langle\!\langle\chi_a I_S/(I_S+\epsilon)\rangle\!\rangle \ge -\bar\tau_a$, while symmetry of $p(\mathbf{x}, \hat{\boldsymbol{\Omega}}\cdot\hat{\boldsymbol{\Omega}}') \ge 0$ and Tonelli's theorem yield at a.e.\ $\mathbf{x}$
+  \begin{equation*}
+    \int_{S^2}\frac{d\Omega}{4\pi}\,\frac{\mathcal{S} v_\epsilon - v_\epsilon}{v_\epsilon}
+    = \frac{1}{2}\iint_{S^2\times S^2}\frac{d\Omega}{4\pi}\frac{d\Omega'}{4\pi}\,p(\mathbf{x}, \hat{\boldsymbol{\Omega}}\cdot\hat{\boldsymbol{\Omega}}')\left(\frac{v_\epsilon(\hat{\boldsymbol{\Omega}}')}{v_\epsilon(\hat{\boldsymbol{\Omega}})} + \frac{v_\epsilon(\hat{\boldsymbol{\Omega}})}{v_\epsilon(\hat{\boldsymbol{\Omega}}')} - 2\right) \;\ge\; 0.
+  \end{equation*}
+  Applying Jensen's inequality to concave $\ln(\cdot)$ on the left-hand side gives $\frac{1}{2}\ln\big(\frac{1-\bar{\mathcal{A}}_{\mathrm{3D}}+\epsilon}{1+\epsilon}\big) \ge -\bar\tau_a$. Exponentiating and letting $\epsilon \downarrow 0^+$ yields $1 - \bar{\mathcal{A}}_{\mathrm{3D}} \ge e^{-2\bar\tau_a}$, proving the left inequality in \eqref{eq:thm2-abs-exp}. Moreover, $e^x \ge 1+x$ implies $e^{-2x} \le (1+x)^{-2}$ for $x \ge 0$, so $h(x) := \frac{1-x}{1+x} - e^{-2x}$ satisfies $h(0) = 0$ and $h'(x) = 2(e^{-2x} - (1+x)^{-2}) \le 0$, giving $1 - e^{-2x} \le \min(1, \frac{2x}{1+x})$ for all $x \ge 0$. Kirchhoff's law $\bar F_{\mathrm{emit}} = \pi B(T_0)\bar{\mathcal{A}}_{\mathrm{3D}}$ follows from $I_{\mathrm{emit}} := B(T_0)(1 - I_S)$, which vanishes on incoming boundaries and satisfies $\hat{\boldsymbol{\Omega}}\cdot\nabla I_{\mathrm{emit}} + \chi I_{\mathrm{emit}} - \chi_s\mathcal{S} I_{\mathrm{emit}} = \chi_a B(T_0)$ with face-averaged exit flux $\pi B(T_0)(1 - \bar R_{\mathrm{3D}} - T_{\mathrm{3D}}) = \pi B(T_0)\bar{\mathcal{A}}_{\mathrm{3D}}$.
+  \item \emph{Proof of Part 2 (Diffusive ceiling and separation).} For $\bar\chi_a > 0$, $\chi_{\mathrm{tr}, H} > 0$, we have $\chi_{\mathrm{tr}} > 0$ a.e.\ on $\Omega$ since $\langle\chi_{\mathrm{tr}}(\cdot, z)^{-1}\rangle_\perp \le \chi_{\mathrm{tr}, H}^{-1} < \infty$ for a.e.\ $z$. Substitute $\tilde\psi(z) = c\,\frac{\cosh(\kappa(z - L/2))}{\cosh(\kappa L/2)}$ ($\kappa = \sqrt{3\bar\chi_a\chi_{\mathrm{tr}, H}}$) and $\mathbf{r}(\mathbf{x}, \hat{\boldsymbol{\Omega}}) := \chi_{\mathrm{tr}}(\mathbf{x})^{-1/2}\mu\tilde\psi'(z)$ into \eqref{eq:primal-S}. Then $\|\mathbf{r}\|^2 = \frac{1}{3}\int_0^L \langle\chi_{\mathrm{tr}}^{-1}\rangle_\perp\tilde\psi'(z)^2\,dz \le \frac{1}{3\chi_{\mathrm{tr},H}}\int_0^L \tilde\psi'(z)^2\,dz < \infty$, so $\mathbf{r} \in L^2_{\mathrm{odd}}(\Omega\times S^2)$ and $\mathcal{K}_-^{1/2}\mathbf{r} = \mu\tilde\psi'(z) = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\psi$ a.e. Using $\langle\chi_a\rangle_\perp \le \bar\chi_a$ and $\langle\chi_{\mathrm{tr}}^{-1}\rangle_\perp \le \chi_{\mathrm{tr}, H}^{-1}$:
+  \begin{align*}
+    \langle\!\langle\tilde\psi, \mathcal{K}_+\tilde\psi\rangle\!\rangle + \|\mathbf{r}\|^2
+    &\le \frac{2 c^2}{\cosh^2(\kappa L/2)} \int_0^{L/2} \left[\bar\chi_a\cosh^2(\kappa s) + \frac{\kappa^2}{3\chi_{\mathrm{tr}, H}}\sinh^2(\kappa s)\right]ds \\
+    &= \frac{2 c^2 \bar\chi_a}{\cosh^2(\kappa L/2)} \int_0^{L/2} \cosh(2\kappa s)\,ds
+    = c^2 \frac{2\bar\chi_a}{\kappa}\tanh\!\left(\frac{\kappa L}{2}\right) = c^2 B_c.
+  \end{align*}
+  Minimizing $c^2 B_c + (1 - c)^2$ over $c$ gives $\frac{1}{2}\bar{\mathcal{A}}_{\mathrm{3D}} \le \frac{B_c}{1 + B_c}$, proving \eqref{eq:thm2-abs-diff} (the $\bar\chi_a = 0$ case gives $\bar{\mathcal{A}}_{\mathrm{3D}} = 0$ directly). Setting $f = 2 f_*$ in \eqref{eq:dual-A}, with the maximizer $f_*$ from the proof of Theorem~\ref{thm:slab-3d}(2), yields $\frac{1}{2}(1 - \bar R_{\mathrm{3D}} + T_{\mathrm{3D}}) \ge \mathcal{L}_*$, i.e., \eqref{eq:thm2-antisym}. Substituting $1 - \bar R_{\mathrm{3D}} = T_{\mathrm{3D}} + \bar{\mathcal{A}}_{\mathrm{3D}}$ and $T_{\mathrm{3D}} = 1 - \bar R_{\mathrm{3D}} - \bar{\mathcal{A}}_{\mathrm{3D}}$ into \eqref{eq:thm2-antisym} yields \eqref{eq:thm2-separate}.
+  \item \emph{Proof of Part 3 (Semi-infinite Bond albedo sandwich via domain exhaustion).} First consider an admissible half-space solution $I = \psi + \phi \in W^2(\Omega_\infty\times S^2)$ on $\Omega_\infty = \mathbb{T}^2\times(0, \infty)$. Since $I \in L^2(\Omega_\infty\times S^2)$, Fubini's theorem implies $\int_0^\infty \langle\int_{S^2}\frac{d\Omega}{4\pi}|\mu| I(z)^2\rangle_\perp\,dz \le \|I\|_{L^2(\Omega_\infty\times S^2)}^2 < \infty$, so there exists a sequence $L_n \to \infty$ along which $b(L_n) := \langle\int_{S^2}\frac{d\Omega}{4\pi}|\mu| I(L_n)^2\rangle_\perp \to 0$. Applying Green's identity \eqref{eq:ibp-parity} on $\Omega_{L_n} = \mathbb{T}^2\times(0, L_n)$ (noting $|\psi(L_n)\phi(L_n)| \le \frac{1}{4}(I(L_n,\hat{\boldsymbol{\Omega}})^2 + I(L_n,-\hat{\boldsymbol{\Omega}})^2)$) yields the exact half-space dissipation identity in the limit $n \to \infty$:
+  \begin{equation*}
+    \frac{1}{4}\big(1 - A_{\mathrm{3D}}\big)
+    = \langle\!\langle \psi, \mathcal{K}_+\psi\rangle\!\rangle_{\Omega_\infty}
+      + \langle\!\langle \phi, \mathcal{K}_-\phi\rangle\!\rangle_{\Omega_\infty}
+      + 2\left\langle \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\phi(0)^2 \right\rangle_\perp.
+  \end{equation*}
+  For any exponentially decaying trial $\tilde\psi(z) = c e^{-\kappa z}$ ($\kappa > 0$) or $\tilde\phi(z,\mu) = c\mu e^{-k z}$ ($k > 0$), executing Steps~5 and~6 of Lemma~\ref{lem:void-safe-pd} on $\Omega_{L_n}$ (omitting the boundary square at $z = L_n$) produces a single boundary residual at $z = L_n$ bounded by $O(\sqrt{b(L_n)}\,e^{-\min(\kappa, k) L_n}) \to 0$ by Cauchy--Schwarz, yielding \eqref{eq:dual-lb} and \eqref{eq:primal-ub} on $\Omega_\infty$ with the $z = L$ boundary term absent. (Equivalently, if $A_{\mathrm{3D}} = \lim_{L\to\infty} A_{\mathrm{3D}}(L)$ is defined via finite slabs $\Omega_L$ with vacuum at $z = L$, applying Lemma~\ref{lem:void-safe-pd}(2)--(3) directly on $\Omega_L$ with the exact same exponential trials yields identical bounds up to $O(e^{-2\min(\kappa,k)L}) \to 0$ as $L \to \infty$, without even invoking the unknown trace at $z = L$; moreover, $T_{\mathrm{3D}}(L) \to 0$ automatically since $I_0 \ge 0$ a.e.\ implies that the horizontally averaged net flux $j(z) := \langle\int_{S^2}\frac{d\Omega}{4\pi}\mu\phi(\cdot, z)\rangle_\perp$ is non-increasing with $j(z) \ge j(L) = \frac{1}{4}T_{\mathrm{3D}}(L)$, while projecting $\phi$ onto the vertical component $3\mu J_z(\mathbf{x})$ of its $\ell=1$ part gives $\int_0^L j(z)^2\,dz \le \frac{1}{3\chi_{\mathrm{tr},H}}\langle\!\langle\phi, \mathcal{K}_-\phi\rangle\!\rangle \le \frac{1}{12\chi_{\mathrm{tr},H}}$, whence $T_{\mathrm{3D}}(L) \le 2/\sqrt{3 L \chi_{\mathrm{tr},H}} \to 0$.) Now evaluate the two bounds on $\Omega_\infty$:
+  \begin{itemize}
+    \item \emph{Lower bound on $A_{\mathrm{3D}}$ (Primal):} Set $\tilde\psi(z) = c\,e^{-\kappa z}$ ($\kappa = \sqrt{3\bar\chi_a\chi_{\mathrm{tr}, H}}$) and $\mathbf{r}(\mathbf{x}, \hat{\boldsymbol{\Omega}}) := \chi_{\mathrm{tr}}(\mathbf{x})^{-1/2}\mu\tilde\psi'(z) \in L^2_{\mathrm{odd}}(\Omega_\infty\times S^2)$ (since $\langle\chi_{\mathrm{tr}}^{-1}\rangle_\perp \le \chi_{\mathrm{tr},H}^{-1}$). Then $\mathcal{K}_-^{1/2}\mathbf{r} = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\psi$ a.e.\ and $\langle\!\langle\tilde\psi, \mathcal{K}_+\tilde\psi\rangle\!\rangle_{\Omega_\infty} + \|\mathbf{r}\|_{\Omega_\infty}^2 \le c^2\int_0^\infty (\bar\chi_a + \frac{\kappa^2}{3\chi_{\mathrm{tr}, H}})e^{-2\kappa z}\,dz = c^2 \frac{\bar\chi_a}{\kappa} = c^2\gamma$, where $\gamma := \sqrt{\bar\chi_a/(3\chi_{\mathrm{tr}, H})}$. Minimizing $\frac{1}{2}(1 - c)^2 + \gamma c^2$ over $c$ gives $\frac{\gamma}{1 + 2\gamma}$; multiplying by $4$ gives $1 - A_{\mathrm{3D}} \le \frac{4\gamma}{1 + 2\gamma}$, i.e., $A_{\mathrm{3D}} \ge \frac{1 - 2\gamma}{1 + 2\gamma} = \frac{\sqrt{3} - 2\sqrt{\bar\chi_a/\chi_{\mathrm{tr}, H}}}{\sqrt{3} + 2\sqrt{\bar\chi_a/\chi_{\mathrm{tr}, H}}}$.
+    \item \emph{Upper bound on $A_{\mathrm{3D}}$ (Dual):} \emergencystretch=5em Set $\tilde\phi(z, \mu) = c\,\mu\,e^{-k z}$ ($k > 0$). Then:
+    (a) $4\langle\int_{\mu>0}\frac{d\Omega}{4\pi}\mu\tilde\phi(0)\rangle_\perp = \frac{2}{3}c$;
+    (b) $-2\langle\int_{\mu>0}\frac{d\Omega}{4\pi}\mu\tilde\phi(0)^2\rangle_\perp = -\frac{1}{4}c^2$;
+    (c) $\langle\!\langle\tilde\phi, \mathcal{K}_-\tilde\phi\rangle\!\rangle_{\Omega_\infty} \le c^2 \frac{\bar\chi_{\mathrm{tr}}}{6k}$;
+    (d) $\hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi = -c k e^{-kz}\mu^2 = -c k e^{-kz}\big(\frac{1}{3}P_0(\mu) + \frac{2}{3}P_2(\mu)\big)$. Since $P_0, P_2$ are orthogonal eigenfunctions of $\mathcal{K}_+^{1/2}$ with eigenvalues $\chi_a(\mathbf{x})^{1/2}$ and $\chi_2(\mathbf{x})^{1/2} := [\chi(\mathbf{x})(1-\omega_0(\mathbf{x})g_2(\mathbf{x}))]^{1/2}$ and norms $\int_0^1 P_0^2\,d\mu = 1$, $\int_0^1 P_2^2\,d\mu = \frac{1}{5}$, defining
+    \begin{equation*}
+      \mathbf{q}(\mathbf{x}, \hat{\boldsymbol{\Omega}}) := -c k e^{-kz}\left(\frac{1}{3\chi_a(\mathbf{x})^{1/2}}P_0(\mu) + \frac{2}{3\chi_2(\mathbf{x})^{1/2}}P_2(\mu)\right)
+    \end{equation*}
+    gives $\mathcal{K}_+^{1/2}\mathbf{q} = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi$ a.e.\ and $\mathbf{q} \in L^2_{\mathrm{even}}(\Omega_\infty\times S^2)$ with
+    \begin{equation*}
+      \|\mathbf{q}\|_{\Omega_\infty}^2
+      \le c^2 \left(k^2 \int_0^\infty e^{-2kz}\,dz\right)\left(\frac{1}{9\chi_{a,H}} + \frac{4}{45\chi_{2,H}}\right)
+      = c^2 \frac{k}{2}\left(\frac{1}{9\chi_{a,H}} + \frac{4}{45\chi_{2,H}}\right).
+    \end{equation*}
+    Optimizing $k > 0$ by AM--GM minimizes the bulk penalty at $\beta := \frac{1}{3}\sqrt{\frac{\bar\chi_{\mathrm{tr}}}{3\chi_{a,H}} + \frac{4\bar\chi_{\mathrm{tr}}}{15\chi_{2,H}}}$. Maximizing $\frac{2}{3}c - (\frac{1}{4} + \beta)c^2$ over $c$ and multiplying by $4$ gives
+    \begin{equation*}
+      1 - A_{\mathrm{3D}} \;\ge\; \frac{16}{9 + 36\beta} = \frac{16}{9 + 4\sqrt{3\frac{\bar\chi_{\mathrm{tr}}}{\chi_{a,H}} + \frac{12}{5}\frac{\bar\chi_{\mathrm{tr}}}{\chi_{2,H}}}},
+    \end{equation*}
+    proving \eqref{eq:thm2-semiinf}. For a homogeneous medium ($\chi_{a,H}=\bar\chi_a=(1-\omega_0)\chi$, $\chi_{\mathrm{tr},H}=\bar\chi_{\mathrm{tr}}=(1-\omega_0 g_1)\chi$, $\chi_{2,H}=(1-\omega_0 g_2)\chi$), setting $\varepsilon_1 := (1-\omega_0)/(1-\omega_0 g_1)$ and $\varepsilon_2 := (1-\omega_0)/(1-\omega_0 g_2)$ (so $\bar\chi_{\mathrm{tr}}/\chi_{a,H} = \varepsilon_1^{-1}$ and $\bar\chi_{\mathrm{tr}}/\chi_{2,H} = \varepsilon_2/\varepsilon_1$), the primal bound gives $1 - A_{\mathrm{3D}} \le \frac{4}{\sqrt{3}}\sqrt{\varepsilon_1}\big(1 + O(\sqrt{\varepsilon_1})\big)$ and the dual bound gives
+    \begin{equation*}
+      \frac{16}{9 + 4\sqrt{3\varepsilon_1^{-1} + \frac{12}{5}\varepsilon_1^{-1}\varepsilon_2}}
+      = \frac{4}{\sqrt{3}}\sqrt{\varepsilon_1}\,\big(1 + O(\sqrt{\varepsilon_1} + \varepsilon_2)\big)
+    \end{equation*}
+    whenever $\varepsilon_1 \to 0$ and $\varepsilon_2 \to 0$ (in particular, for any fixed non-degenerate phase function as $\omega_0 \to 1^-$), matching Chandrasekhar's $H$-function asymptotic with ratio $1$.
+  \end{itemize}
+\end{enumerate}
+\end{proof}
+
+\section{Theorem 3: 3D Clumpy Spherical-Shell Escape and Porous-Eddington Law}
+\label{sec:thm3}
+
+\begin{theorem}[3D Clumpy Spherical-Shell Escape and Porous Opacity Law]\label{thm:spherical}
+Let $\Omega = \{\mathbf{x} \in \mathbb{R}^3 : 0 < R_{\mathrm{in}} < |\mathbf{x}| < R_{\mathrm{out}} < \infty\}$ have bounded measurable 3D extinction $\chi \in L^\infty(\Omega)$ ($\chi \ge 0$, vacuum channels allowed), $\omega_0 \in L^\infty(\Omega)$ ($0 \le \omega_0 \le 1$), jointly measurable normalized $p(\mathbf{x},\cdot)$, shell-averaged radial extinction $\bar\chi(r) := \frac{1}{4\pi}\int_{S^2} \chi(r\hat{\mathbf{n}})\,d\Omega_{\mathbf{n}}$, and shell-harmonic transport extinction $\chi_{\mathrm{tr}, H}(r) := \langle \chi_{\mathrm{tr}}(r, \cdot)^{-1}\rangle_{S^2}^{-1}$. Let $I = \psi + \phi \in W^2(\Omega\times S^2)$ solve \eqref{eq:rte-main} under isotropic inner-photosphere emission $I|_{r=R_{\mathrm{in}}, \mu > 0} = 1$ and outer vacuum $I|_{r=R_{\mathrm{out}}, \mu < 0} = 0$, where $\mu := \hat{\mathbf{r}}\cdot\hat{\boldsymbol{\Omega}}$. Denote by $A_{\mathrm{3D}}^{\mathrm{shell}} = F_{\mathrm{ret}}/(4\pi^2 R_{\mathrm{in}}^2)$ the returned fraction and $T_{\mathrm{3D}}^{\mathrm{shell}} = F_{\mathrm{out}}/(4\pi^2 R_{\mathrm{in}}^2)$ the escape fraction ($T_{\mathrm{3D}}^{\mathrm{shell}} = 1 - A_{\mathrm{3D}}^{\mathrm{shell}}$ when $\omega_0 \equiv 1$).
+\begin{enumerate}
+  \item \textbf{(Impact-Parameter Conserved Void-Safe Dual Lower Bound)} Define the shell-averaged slant optical depth at impact parameter $b \in [0, R_{\mathrm{in}})$:
+  \begin{equation}\label{eq:tau-ray}
+    \begin{aligned}
+    \tau_{\mathrm{ray}}(b) &:= \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \frac{\bar\chi_*(r)}{\sqrt{1 - b^2/r^2}}\,dr, \\
+    \bar\chi_*(r) &:= \frac{1}{4\pi}\int_{S^2}\chi(r\hat{\mathbf{n}})\Big(1 - \omega_0(r\hat{\mathbf{n}})\min\big(0, \inf_{\ell\text{ odd}} g_\ell(r\hat{\mathbf{n}})\big)\Big)\,d\Omega_{\mathbf{n}},
+    \end{aligned}
+  \end{equation}
+  (so $\bar\chi_* \equiv \bar\chi$ for isotropic scattering or any phase function with $g_\ell \ge 0$ for all odd $\ell \ge 1$). Then unconditionally (including arbitrary 3D vacuum voids):
+  \begin{equation}\label{eq:thm3-dual}
+    1 - A_{\mathrm{3D}}^{\mathrm{shell}}[\chi] \;\ge\;
+    \frac{4}{R_{\mathrm{in}}^2}\int_0^{R_{\mathrm{in}}} \frac{b\,db}{2 + \tau_{\mathrm{ray}}(b)}
+    \;=\; \int_0^1 \frac{2\,du}{2 + \tau_{\mathrm{ray}}(R_{\mathrm{in}}\sqrt{u})}.
+  \end{equation}
+  In the thin-shell limit $R_{\mathrm{in}}/R_{\mathrm{out}} \to 1^-$ at fixed $\bar\tau = \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \bar\chi_*(r)\,dr$, \eqref{eq:thm3-dual} converges identically to Theorem~\ref{thm:slab-3d}'s scalar slab law $L(\bar\tau)$. For an $r^{-2}$ stellar/AGN wind $\bar\chi_*(r) = \bar\tau_{\mathrm{rad}}\frac{R_{\mathrm{in}} R_{\mathrm{out}}}{R_{\mathrm{out}} - R_{\mathrm{in}}} r^{-2}$, $\tau_{\mathrm{ray}}(b)$ evaluates in closed elementary form:
+  \begin{equation}\label{eq:wind-closed}
+    \tau_{\mathrm{ray}}(b) = \bar\tau_{\mathrm{rad}}\,\frac{R_{\mathrm{in}} R_{\mathrm{out}}}{R_{\mathrm{out}} - R_{\mathrm{in}}}\,\frac{\arcsin(b/R_{\mathrm{in}}) - \arcsin(b/R_{\mathrm{out}})}{b}
+  \end{equation}
+  (with removable limit $\tau_{\mathrm{ray}}(0^+) = \bar\tau_{\mathrm{rad}}$).
+  \item \textbf{(Spherical-Shell Primal Upper Bound for Conservative Media $\omega_0 \equiv 1$)}
+  \begin{equation}\label{eq:thm3-primal}
+    T_{\mathrm{3D}}^{\mathrm{shell}}[\chi] \;\le\; \min\!\left(1,\; \frac{4}{2 + 2\left(\frac{R_{\mathrm{in}}}{R_{\mathrm{out}}}\right)^2 + 3 R_{\mathrm{in}}^2 \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \frac{\chi_{\mathrm{tr}, H}(r)}{r^2}\,dr}\right).
+  \end{equation}
+  \item \textbf{(Corollary: Planar-Slab 3D Porous Effective Opacity Law)} In a conservative 3D clumpy planar slab with mass density $\rho(\mathbf{x}) \ge 0$ and mean mass column $\Sigma = \int_0^L \langle\rho\rangle_\perp\,dz > 0$ and strictly positive mass-weighted mean transport opacity $\bar\kappa_{\mathrm{tr}} := \bar\tau_{\mathrm{tr}}/\Sigma > 0$ ($\bar\tau_{\mathrm{tr}} > 0$), defining the transmission-inverted effective flux-mean opacity proxy $\kappa_{\mathrm{eff}}$ via $T_{\mathrm{3D}} = \frac{4}{3\kappa_{\mathrm{eff}}\Sigma + 4}$ yields from Theorem~\ref{thm:slab-3d} the exact two-sided porosity bracket:
+  \begin{equation}\label{eq:thm3-porosity}
+    \frac{\tau_{\mathrm{tr}}^{\mathrm{eff}}}{\Sigma} \;\le\; \kappa_{\mathrm{eff}} \;\le\; \frac{4\big(1 - \mathcal{L}_*(\bar\tau_*, \bar\tau_{\mathrm{tr}})\big)}{3\Sigma\,\mathcal{L}_*(\bar\tau_*, \bar\tau_{\mathrm{tr}})}
+    \;\le\; \bar\kappa_{\mathrm{tr}} + \frac{1}{6\Sigma}.
+  \end{equation}
+  Thus within this planar-slab transmission proxy, 3D clumping/porosity cannot reduce $\kappa_{\mathrm{eff}}/\bar\kappa_{\mathrm{tr}}$ below $\tau_{\mathrm{tr}}^{\mathrm{eff}}/\bar\tau_{\mathrm{tr}}$, and can never raise $\kappa_{\mathrm{eff}}/\bar\kappa_{\mathrm{tr}}$ above $1 + \frac{1}{6\bar\tau_{\mathrm{tr}}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}
+  \item \emph{Global spherical-shell dissipation identity and boundary terms.} Equip $\Omega\times S^2$ with unnormalized inner product $\langle u, v \rangle_\Omega := \int_\Omega d^3x \int_{S^2}\frac{d\Omega}{4\pi}\,u v$. The outward unit normal to $\Omega$ is $-\hat{\mathbf{r}}$ on $S_{\mathrm{in}} = \{|\mathbf{x}| = R_{\mathrm{in}}\}$ (so $\hat{\boldsymbol{\Omega}}\cdot\mathbf{n} = -\mu$) and $+\hat{\mathbf{r}}$ on $S_{\mathrm{out}} = \{|\mathbf{x}| = R_{\mathrm{out}}\}$ (so $\hat{\boldsymbol{\Omega}}\cdot\mathbf{n} = +\mu$). On $S_{\mathrm{in}}$ for $\mu > 0$, $\psi + \phi = 1$; on $S_{\mathrm{out}}$ for $\mu > 0$, $\psi - \phi = 0$. Repeating Steps~1--4 of Lemma~\ref{lem:void-safe-pd} on $\Omega$ yields:
+  \begin{equation*}
+    \pi R_{\mathrm{in}}^2 \big(1 - A_{\mathrm{3D}}^{\mathrm{shell}}\big)
+    = 2\int_{S_{\mathrm{in}}} dS \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\phi
+    = \langle \psi, \mathcal{K}_+\psi \rangle_\Omega + \langle \phi, \mathcal{K}_-\phi \rangle_\Omega + 2\int_{\partial\Omega} dS \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,\phi^2.
+  \end{equation*}
+  \item \emph{Impact-parameter conserved smooth dual trial and $\mu = 0$ avoidance.} Note that $b^2(\mathbf{x}, \hat{\boldsymbol{\Omega}}) := |\mathbf{x}\times\hat{\boldsymbol{\Omega}}|^2 = r^2(1 - \mu^2)$ is $C^\infty$ everywhere on $\bar\Omega \times S^2$ (including along the radial axis $b = 0$, $\mu = \pm 1$) and satisfies $\hat{\boldsymbol{\Omega}}\cdot\nabla(b^2) \equiv 0$ everywhere because $(\mathbf{x} + s\hat{\boldsymbol{\Omega}})\times\hat{\boldsymbol{\Omega}} = \mathbf{x}\times\hat{\boldsymbol{\Omega}}$. Fix any $\delta \in (0, R_{\mathrm{in}})$ and any $h \in C^\infty_c([0, (R_{\mathrm{in}} - \delta)^2))$. Define the odd-parity trial function
+  \begin{equation*}
+    \tilde\phi_\delta(\mathbf{x}, \hat{\boldsymbol{\Omega}}) := \operatorname{sgn}(\mu)\,h\!\left(b(\mathbf{x}, \hat{\boldsymbol{\Omega}})^2\right).
+  \end{equation*}
+  \emph{Explicit $\mu = 0$ and $b = 0$ regularity check:} On $\operatorname{supp}(\tilde\phi_\delta)$, we have $b \le R_{\mathrm{in}} - \delta < R_{\mathrm{in}} \le r$ for every $\mathbf{x} \in \bar\Omega$, hence $\mu^2 = 1 - b^2/r^2 \ge 1 - (1 - \delta/R_{\mathrm{in}})^2 > 0$. Thus $\operatorname{supp}(\tilde\phi_\delta)$ stays strictly bounded away from $\{\mu = 0\}$, and because $\tilde\phi_\delta$ depends smoothly on $b^2$ (avoiding any conical singularity at $b = 0$), we have $\tilde\phi_\delta \in C^\infty(\bar\Omega \times S^2) \subset W^2_{\mathrm{odd}}(\Omega\times S^2)$ and $\hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi_\delta \equiv 0$ classically everywhere in $\Omega \times S^2$, with zero distributional boundary term at $\mu = 0$.
+  \item \emph{Evaluation of the dual functional and proof of Part 1.} Applying the direct complete-the-square dual inequality (Step~5 of Lemma~\ref{lem:void-safe-pd} on $\Omega$ with $\mathbf{q} \equiv 0$) and setting $f(b) := h(b^2)$:
+  \begin{equation*}
+    \pi R_{\mathrm{in}}^2 \big(1 - A_{\mathrm{3D}}^{\mathrm{shell}}\big)
+    \;\ge\; 4\int_{S_{\mathrm{in}}} dS \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,f(b)
+      - 2\int_{S_{\mathrm{in}} \cup S_{\mathrm{out}}} dS \int_{\mu > 0}\frac{d\Omega}{4\pi}\,\mu\,f(b)^2
+      - \langle \tilde\phi_\delta, \mathcal{K}_- \tilde\phi_\delta \rangle_\Omega.
+  \end{equation*}
+  On any sphere of radius $r \in [R_{\mathrm{in}}, R_{\mathrm{out}}]$, $b^2 = r^2(1 - \mu^2)$ gives $r^2 \mu\,d\mu = -b\,db$ and $r^2 d\mu = -\frac{b\,db}{\sqrt{1 - b^2/r^2}}$, mapping $\mu \in (\sqrt{1 - R_{\mathrm{in}}^2/r^2}, 1]$ bijectively onto $b \in [0, R_{\mathrm{in}})$. Evaluating the three terms identically gives:
+  \begin{itemize}
+    \item $4\int_{S_{\mathrm{in}}} dS \int_{\mu > 0}\frac{d\Omega}{4\pi}\mu f(b) = 8\pi \int_0^{R_{\mathrm{in}}} f(b)\,b\,db$;
+    \item $-2\int_{S_{\mathrm{in}} \cup S_{\mathrm{out}}} dS \int_{\mu>0}\frac{d\Omega}{4\pi}\mu f(b)^2 = -8\pi \int_0^{R_{\mathrm{in}}} f(b)^2\,b\,db$ (the $R_{\mathrm{out}}^2$ area factor cancels $R_{\mathrm{out}}^{-2}$);
+    \item Pointwise in $\mathbf{x}$, $\mathcal{K}_- \le \chi(1 - \omega_0\min(0, \inf_{\ell\text{ odd}} g_\ell))\mathbf{1}$ on $L^2_{\mathrm{odd}}(S^2)$; integrating over $d\Omega_{\mathbf{x}}$ yields $4\pi\bar\chi_*(r)$, and the $r^2$ cancels identically:
+    \begin{equation*}
+      \langle \tilde\phi_\delta, \mathcal{K}_- \tilde\phi_\delta \rangle_\Omega
+      \;\le\; 4\pi \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} dr\,\bar\chi_*(r)\int_0^{R_{\mathrm{in}}} \frac{f(b)^2\,b\,db}{\sqrt{1 - b^2/r^2}}
+      = 4\pi \int_0^{R_{\mathrm{in}}} \tau_{\mathrm{ray}}(b)\,f(b)^2\,b\,db.
+    \end{equation*}
+  \end{itemize}
+  Combining all terms yields $\pi R_{\mathrm{in}}^2(1 - A_{\mathrm{3D}}^{\mathrm{shell}}) \ge 4\pi \int_0^{R_{\mathrm{in}}} \big[2h(b^2) - (2 + \tau_{\mathrm{ray}}(b))h(b^2)^2\big] b\,db$. Note that since $\chi \in L^\infty(\Omega)$, Tonelli's theorem gives $\int_0^{R_{\mathrm{in}}}\tau_{\mathrm{ray}}(b)\,b\,db = \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}}\bar\chi_*(r)\,r^2(1 - \sqrt{1 - R_{\mathrm{in}}^2/r^2})\,dr < \infty$, so $\tau_{\mathrm{ray}} \in L^1([0, R_{\mathrm{in}}), b\,db)$. Approximating the bounded measurable maximizer $h_*(s) := (2 + \tau_{\mathrm{ray}}(\sqrt{s}))^{-1} \in [0, \frac{1}{2}]$ pointwise a.e.\ by a sequence $h_n \in C^\infty_c([0, (R_{\mathrm{in}} - \delta_n)^2))$ with $0 \le h_n \le \frac{1}{2}$ and passing to the limit via dominated convergence (majorant $1 + \frac{1}{4}(2 + \tau_{\mathrm{ray}}) \in L^1(b\,db)$) yields \eqref{eq:thm3-dual} (with $u = b^2/R_{\mathrm{in}}^2$). In the thin-shell limit at fixed $\bar\tau$, $\tau_{\mathrm{ray}}(R_{\mathrm{in}}\sqrt{u}) \to \bar\tau/\sqrt{1-u}$ for every $u \in [0,1)$, and the integrand in \eqref{eq:thm3-dual} is at most $1$, so by dominated convergence and $\mu = \sqrt{1-u}$ the bound tends to $\int_0^1 \frac{4\mu\,d\mu}{2 + \bar\tau/\mu} = 4\int_0^1 \frac{\mu^2\,d\mu}{2\mu + \bar\tau} = L(\bar\tau)$. Substituting $r = b/\sin\alpha$ evaluates $\int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \frac{dr}{r^2\sqrt{1 - b^2/r^2}} = \frac{1}{b}[\arcsin(b/R_{\mathrm{in}}) - \arcsin(b/R_{\mathrm{out}})]$, giving \eqref{eq:wind-closed}.
+  \item \emph{Proof of Part 2 (Spherical-shell primal bound).} Assume $\omega_0 \equiv 1$, and set $R_{\mathrm{bulk}} := \frac{3}{4\pi}\int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \frac{\chi_{\mathrm{tr}, H}(r)}{r^2}\,dr$. If $R_{\mathrm{bulk}} = 0$, then \eqref{eq:thm3-primal} reduces to $T_{\mathrm{3D}}^{\mathrm{shell}} \le 1$ (since $R_{\mathrm{in}} < R_{\mathrm{out}} \implies 2 + 2(R_{\mathrm{in}}/R_{\mathrm{out}})^2 < 4$), which holds by flux conservation ($A_{\mathrm{3D}}^{\mathrm{shell}} \ge 0$ from non-negativity). When $R_{\mathrm{bulk}} > 0$, fix constants $u_{\mathrm{in}}, u_{\mathrm{out}} \in \mathbb{R}$ and define the radial Lipschitz trial function
+  \begin{equation*}
+    \tilde\psi(r) := u_{\mathrm{in}} + \frac{u_{\mathrm{out}} - u_{\mathrm{in}}}{R_{\mathrm{bulk}}}\cdot\frac{3}{4\pi}\int_{R_{\mathrm{in}}}^{r}\frac{\chi_{\mathrm{tr},H}(s)}{s^2}\,ds \;\in\; W^2_{\mathrm{even}}(\Omega\times S^2),
+  \end{equation*}
+  which satisfies $\tilde\psi(R_{\mathrm{in}}) = u_{\mathrm{in}}$, $\tilde\psi(R_{\mathrm{out}}) = u_{\mathrm{out}}$, $\tilde\psi' \in L^\infty([R_{\mathrm{in}}, R_{\mathrm{out}}])$, and $\tilde\psi'(r) = 0$ a.e.\ on $\{\chi_{\mathrm{tr},H}(r) = 0\}$. Define
+  \begin{equation*}
+    \mathbf{r}(\mathbf{x}, \hat{\boldsymbol{\Omega}}) :=
+    \begin{cases}
+      \chi_{\mathrm{tr}}(\mathbf{x})^{-1/2}\,\mu\,\tilde\psi'(r) & \text{if } \chi_{\mathrm{tr},H}(r) > 0, \\
+      0 & \text{if } \chi_{\mathrm{tr},H}(r) = 0.
+    \end{cases}
+  \end{equation*}
+  On $\{r : \chi_{\mathrm{tr},H}(r) > 0\}$ we have $\chi_{\mathrm{tr}}(r, \hat{\mathbf{n}}) > 0$ for a.e.\ $\hat{\mathbf{n}} \in S^2$ and $\langle\chi_{\mathrm{tr}}(r,\cdot)^{-1}\rangle_{S^2} = \chi_{\mathrm{tr},H}(r)^{-1}$, so $\mathcal{K}_-^{1/2}\mathbf{r} = \mu\tilde\psi'(r) = \hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\psi$ a.e.\ on $\Omega\times S^2$ (both sides vanish a.e.\ on $\{\chi_{\mathrm{tr},H}(r) = 0\}$) and
+  \begin{equation*}
+    \|\mathbf{r}\|_\Omega^2
+    = \frac{4\pi}{3}\int_{\{\chi_{\mathrm{tr},H} > 0\}} r^2 \chi_{\mathrm{tr}, H}(r)^{-1}\,\tilde\psi'(r)^2\,dr
+    = \frac{(u_{\mathrm{out}} - u_{\mathrm{in}})^2}{R_{\mathrm{bulk}}} < \infty,
+  \end{equation*}
+  whence $\mathbf{r} \in L^2_{\mathrm{odd}}(\Omega\times S^2)$. Applying the spherical-shell primal bound (Step~6 of Lemma~\ref{lem:void-safe-pd} on $\Omega$) gives
+  \begin{equation*}
+    \pi R_{\mathrm{in}}^2 T_{\mathrm{3D}}^{\mathrm{shell}}
+    \;\le\; \frac{(u_{\mathrm{in}} - u_{\mathrm{out}})^2}{R_{\mathrm{bulk}}}
+      + 2\pi R_{\mathrm{in}}^2 (1 - u_{\mathrm{in}})^2 + 2\pi R_{\mathrm{out}}^2 u_{\mathrm{out}}^2.
+  \end{equation*}
+  Optimizing this three-resistor quadratic over $u_{\mathrm{in}}, u_{\mathrm{out}} \in \mathbb{R}$ gives $\big(\frac{1}{2\pi R_{\mathrm{in}}^2} + R_{\mathrm{bulk}} + \frac{1}{2\pi R_{\mathrm{out}}^2}\big)^{-1}$. Dividing by $\pi R_{\mathrm{in}}^2$ and capping by $1$ yields \eqref{eq:thm3-primal}.
+  \item \emph{Proof of Part 3 (Porosity Corollary).} Solving $T_{\mathrm{3D}} = \frac{4}{3\kappa_{\mathrm{eff}}\Sigma + 4}$ gives $\kappa_{\mathrm{eff}} = \frac{4(1 - T_{\mathrm{3D}})}{3\Sigma T_{\mathrm{3D}}}$. Since $T \mapsto \frac{4(1-T)}{3\Sigma T}$ is strictly decreasing, substituting Theorem~\ref{thm:slab-3d}(3) gives $\kappa_{\mathrm{eff}} \ge \tau_{\mathrm{tr}}^{\mathrm{eff}}/\Sigma$, while Theorem~\ref{thm:slab-3d}(2) and (1) ($\mathcal{L}_* \ge \frac{4}{3\bar\tau_{\mathrm{tr}} + 9/2}$) give $\kappa_{\mathrm{eff}} \le \frac{4(1 - \mathcal{L}_*)}{3\Sigma\mathcal{L}_*} \le \frac{3\bar\tau_{\mathrm{tr}} + 1/2}{3\Sigma} = \bar\kappa_{\mathrm{tr}} + \frac{1}{6\Sigma}$.
+\end{enumerate}
+\end{proof}
+
+\section{Theorem 4: Rigorous Non-Gray (Frequency-Dependent) 3D Spatial--Spectral Law}
+\label{sec:thm4}
+
+\begin{theorem}[Non-Gray 3D Spatial--Spectral Radiative Transfer Law]\label{thm:nongray}
+Let $\chi_\nu(\mathbf{x}) \ge 0$ ($\chi_\nu \in L^\infty(\Omega)$ for a.e.\ $\nu$), $\omega_{0,\nu}(\mathbf{x}) \in [0, 1]$, and $p_\nu(\mathbf{x}, \cdot)$ depend measurably on both position $\mathbf{x} \in \Omega = \mathbb{T}^2_{L_x,L_y}\times(0, L)$ and frequency $\nu \in (0, \infty)$ under coherent monochromatic scattering (each frequency channel obeying \eqref{eq:rte-main} with an admissible solution $I_\nu \in W^2(\Omega\times S^2)$ whose boundary observables $T_{\mathrm{3D}}(\nu), A_{\mathrm{3D}}(\nu)$ depend measurably on $\nu$), weighted by a single common normalized spectral probability density $w(\nu) \ge 0$, $\int_0^\infty w(\nu)\,d\nu = 1$ (e.g., normalized Planck $w_P(\nu) = \pi B_\nu(T)/(\sigma T^4)$ or Rosseland $w_R(\nu) = \pi\partial_T B_\nu(T)/(4\sigma T^3)$). Define the bolometric transmittance $T_{\mathrm{bol}} := \int_0^\infty w(\nu) T_{\mathrm{3D}}(\nu)\,d\nu$ and hemispherical reflectance (Bond albedo) $A_{\mathrm{bol}} := \int_0^\infty w(\nu) A_{\mathrm{3D}}(\nu)\,d\nu$. Then:
+\begin{enumerate}
+  \item \textbf{(Exact Frequency-Integrated Sandwich)}
+  \begin{equation}\label{eq:thm4-spec}
+    \begin{aligned}
+    \int_0^\infty w(\nu)\,\mathcal{L}_*\big(\bar\tau_*(\nu), \bar\tau_{\mathrm{tr}}(\nu)\big)\,d\nu &\;\le\; 1 - A_{\mathrm{bol}}, \\
+    T_{\mathrm{bol}} &\;\le\; \int_0^\infty w(\nu)\,\frac{4}{3\tau_{\mathrm{tr}}^{\mathrm{eff}}(\nu) + 4}\,d\nu \qquad (\omega_{0,\nu} \equiv 1).
+    \end{aligned}
+  \end{equation}
+  \item \textbf{(Exact Spatial--Spectral Jensen Law Unifying Planck-Type and Rosseland-Type Means)}
+  Define the 3D weighted-mean (Planck-type) optical depths $\tau_{P} := \int_0^\infty w(\nu)\bar\tau(\nu)\,d\nu \in [0, \infty]$ and $\tau_{P,\mathrm{tr}} := \int_0^\infty w(\nu)\bar\tau_{\mathrm{tr}}(\nu)\,d\nu \in [0, \infty]$, and the 3D harmonic-spatial, harmonic-spectral (Rosseland-type) optical depth
+  \begin{equation*}
+    \tau_{R, H} := \left(\int_0^\infty w(\nu)\,\tau_{\mathrm{tr}, H}(\nu)^{-1}\,d\nu\right)^{-1} \in [0, \infty),
+  \end{equation*}
+  with the extended-value convention $\tau_{R, H} := 0$ whenever $\tau_{\mathrm{tr}, H}(\nu) = 0$ on a set of positive $w(\nu)\,d\nu$-measure or $\int_0^\infty w(\nu)\tau_{\mathrm{tr}, H}(\nu)^{-1}\,d\nu = +\infty$, and $L(\infty) := 0$, $4/(3\cdot\infty + \frac{9}{2}) := 0$. Then:
+  \begin{equation}\label{eq:thm4-jensen}
+    \begin{aligned}
+    1 - A_{\mathrm{bol}} &\;\ge\; \frac{4}{3\tau_{P,\mathrm{tr}} + \frac{9}{2}}, \\
+    \text{and for isotropic scattering } (g_\ell \equiv 0,\; \ell \ge 1):\qquad
+    1 - A_{\mathrm{bol}} &\;\ge\; L(\tau_P).
+    \end{aligned}
+  \end{equation}
+  For conservative media ($\omega_{0,\nu} \equiv 1$),
+  \begin{equation}\label{eq:thm4-rosseland}
+    T_{\mathrm{bol}} \le \int_0^\infty w(\nu)\,\frac{4}{3\tau_{\mathrm{tr}, H}(\nu) + 4}\,d\nu \le \frac{4}{3\tau_{R, H} + 4} \le \min\!\left(1,\; \frac{4}{3\tau_{R, H}}\right),
+  \end{equation}
+  with $\tau_{R, H} \le \tau_{P,\mathrm{tr}}$ by Cauchy--Schwarz in $(\mathbf{x}, \nu)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}
+  \item Integrating \eqref{eq:thm1-sm} and \eqref{eq:thm1-ub} against the probability measure $w(\nu)\,d\nu$ directly yields \eqref{eq:thm4-spec}. To verify measurability of $\nu \mapsto \tau_{\mathrm{tr}}^{\mathrm{eff}}(\nu)$, let $W := \{u \in H^1(\Omega) : u|_{z=0}=0,\, u|_{z=L}=1\}$ (horizontally periodic) and for each $\varepsilon > 0$ set $E_\varepsilon[u; \nu] := \frac{1}{A_\perp}\int_\Omega \frac{|\nabla u(\mathbf{x})|^2}{\chi_{\mathrm{tr}}(\mathbf{x},\nu) + \varepsilon}\,d^3x$ and $\mathcal{E}(\nu) := \inf_{u \in \mathcal{U}(\chi_{\mathrm{tr}}(\cdot,\nu))} E[u;\nu] \in [0, \infty]$. By monotone convergence, $\sup_{\varepsilon > 0} E_\varepsilon[u; \nu] = E[u; \nu]$ for every $u \in W$ (where $E[u;\nu] = \infty$ if $u \notin \mathcal{U}(\chi_{\mathrm{tr}}(\cdot,\nu))$), so $\Lambda(\nu) := \sup_{n \ge 1}\inf_{u \in W} E_{1/n}[u;\nu] \le \mathcal{E}(\nu)$. Conversely, at any $\nu$ with $\Lambda(\nu) < \infty$ and $\chi_{\mathrm{tr}}(\cdot,\nu) \in L^\infty(\Omega)$, pick $u_n \in W$ with $E_{1/n}[u_n;\nu] \le \Lambda(\nu) + 1/n$. Because $\chi_{\mathrm{tr}}(\cdot,\nu) \le M(\nu) := \|\chi_{\mathrm{tr}}(\cdot,\nu)\|_{L^\infty(\Omega)} < \infty$, we have $\int_\Omega |\nabla u_n|^2\,d^3x \le A_\perp(M(\nu)+1)(\Lambda(\nu)+1)$, so by Poincar\'e's inequality (using $u_n|_{z=0}=0$) $\{u_n\}$ is bounded in $H^1(\Omega)$ and admits a subsequence $u_{n_k} \rightharpoonup u_*$ weakly in $H^1(\Omega)$ with $u_* \in W$. For every fixed $\delta > 0$ and all $1/n_k \le \delta$, weak lower semicontinuity of the convex quadratic functional $E_\delta[\cdot;\nu]$ gives $E_\delta[u_*;\nu] \le \liminf_{k\to\infty} E_\delta[u_{n_k};\nu] \le \liminf_{k\to\infty} E_{1/n_k}[u_{n_k};\nu] \le \Lambda(\nu)$; letting $\delta \downarrow 0^+$ via monotone convergence yields $E[u_*;\nu] \le \Lambda(\nu)$ (and hence $u_* \in \mathcal{U}(\chi_{\mathrm{tr}}(\cdot,\nu))$), proving $\mathcal{E}(\nu) = \Lambda(\nu)$ (trivially also when $\Lambda(\nu) = \infty$). Choosing a countable dense subset $\mathcal{D} \subset W$ in the $H^1(\Omega)$ norm expresses $\mathcal{E}(\nu) = \sup_{n\ge 1}\inf_{u\in\mathcal{D}} E_{1/n}[u;\nu]$ as a countable supremum of countable infima of Fubini-measurable functions, proving that $\mathcal{E}(\nu)$ and $\tau_{\mathrm{tr}}^{\mathrm{eff}}(\nu) = 1/\mathcal{E}(\nu)$ are Lebesgue measurable in $\nu$.
+  \item \emergencystretch=5em Differentiating $L(x) = 4\int_0^1 \frac{\mu^2}{2\mu + x}\,d\mu$ twice under the integral sign gives $L''(x) = 8\int_0^1 \frac{\mu^2}{(2\mu + x)^3}\,d\mu > 0$ for all $x > 0$, so $L$ is strictly convex and decreasing on $[0, \infty]$; likewise $x \mapsto \frac{4}{3x + 9/2}$ has second derivative $\frac{72}{(3x + 9/2)^3} > 0$. Applying Jensen's inequality with probability measure $w(\nu)\,d\nu$ to \eqref{eq:thm1-p1} and to \eqref{eq:thm1-sm} specialized to isotropic scattering ($g_\ell \equiv 0$ for all $\ell \ge 1$, where $\mathcal{L}_*(\bar\tau, \bar\tau) = L(\bar\tau)$ for arbitrary $\omega_{0,\nu} \in [0, 1]$) proves both bounds in \eqref{eq:thm4-jensen} (reducing trivially to $1 - A_{\mathrm{bol}} \ge 0$ when $\tau_{P,\mathrm{tr}} = \infty$ or $\tau_P = \infty$, and to $L(0) = 1$ when $\tau_P = 0$).
+  \item For conservative media, \eqref{eq:thm1-ub} gives $T_{\mathrm{bol}} \le \int_0^\infty w(\nu)\frac{4}{3\tau_{\mathrm{tr}, H}(\nu) + 4}\,d\nu$. Consider $g(y) := \frac{4y}{3 + 4y}$ for $y \in [0, \infty)$ with $g(\infty) := 1$, which satisfies $g'(y) = \frac{12}{(3+4y)^2} > 0$ and $g''(y) = -\frac{96}{(3+4y)^3} < 0$, so $g$ is strictly concave on $[0, \infty]$. Setting $Y(\nu) := \tau_{\mathrm{tr},H}(\nu)^{-1} \in [0, \infty]$, we have $\frac{4}{3\tau_{\mathrm{tr},H}(\nu)+4} = g(Y(\nu))$ pointwise. If $\tau_{R, H} = 0$, then $\frac{4}{3\tau_{R,H}+4} = 1$ and \eqref{eq:thm4-rosseland} holds immediately since $g(Y(\nu)) \le 1$. If $\tau_{R,H} > 0$, then $Y \in L^1(w\,d\nu)$ with $\int_0^\infty w(\nu)Y(\nu)\,d\nu = \tau_{R,H}^{-1} < \infty$, so Jensen's inequality for concave $g$ yields
+  \begin{equation*}
+    \int_0^\infty w(\nu)\,g(Y(\nu))\,d\nu \;\le\; g\!\left(\int_0^\infty w(\nu)\,Y(\nu)\,d\nu\right) = g(\tau_{R,H}^{-1}) = \frac{4}{3\tau_{R,H} + 4} \;\le\; \min\!\left(1,\; \frac{4}{3\tau_{R,H}}\right),
+  \end{equation*}
+  proving \eqref{eq:thm4-rosseland}. Finally, applying Cauchy--Schwarz horizontally ($\tau_{\mathrm{tr}, H}(\nu) \le \bar\tau_{\mathrm{tr}}(\nu)$) and spectrally ($1 = (\int w\,d\nu)^2 \le (\int w\,\tau_{\mathrm{tr}, H}^{-1})(\int w\,\tau_{\mathrm{tr}, H})$) gives $\tau_{R, H} \le \int w\,\tau_{\mathrm{tr}, H}\,d\nu \le \tau_{P,\mathrm{tr}}$.
+\end{enumerate}
+\end{proof}
+
+\section{Theorem 5: General-Relativistic Curved-Spacetime 3D Radiative Transfer Law}
+\label{sec:thm5}
+
+\begin{theorem}[Curved-Spacetime 3D Clumpy Radiative Transfer and Photon-Sphere Escape Law]\label{thm:gr-rt}
+Let $(\mathcal{M}, g)$ be a static, spherically symmetric spacetime with metric
+\begin{equation}\label{eq:gr-metric}
+  ds^2 = -N(r)^2\,dt^2 + B(r)^2\,dr^2 + r^2\big(d\theta^2 + \sin^2\theta\,d\phi^2\big),
+\end{equation}
+where $0 < R_{\mathrm{in}} < R_{\mathrm{out}} < \infty$ and $N, B \in C^2([R_{\mathrm{in}}, R_{\mathrm{out}}])$ are strictly positive (e.g., Schwarzschild $N(r) = B(r)^{-1} = \sqrt{1 - 2M/r} \in C^\infty([R_{\mathrm{in}}, R_{\mathrm{out}}])$ for $R_{\mathrm{in}} > 2M$). Fix a conserved Killing photon energy $E_\infty = N(r)\nu_{\mathrm{loc}} > 0$. Consider a 3D clumpy static scattering/absorbing shell $\Omega = \{R_{\mathrm{in}} < r < R_{\mathrm{out}}\}$ with bounded measurable local static-frame coefficients $\chi_{\mathrm{loc}}(\cdot, E_\infty/N(\cdot)) \in L^\infty(\Omega)$ ($\chi_{\mathrm{loc}} \ge 0$), $\omega_0(\cdot, E_\infty/N(\cdot)) \in L^\infty(\Omega)$ ($0 \le \omega_0 \le 1$), and jointly measurable non-negative normalized coherent (elastic in the local static frame) rotationally invariant scattering kernel $p_{\mathrm{loc}}$. Equip $\Omega \times S^2_{\mathrm{loc}}$ with the redshifted Liouville measure
+\begin{equation}\label{eq:gr-measure}
+  d\mu_{\mathrm{GR}} := \frac{B(r)\,r^2}{N(r)^2}\,dr\,d\Omega_{\mathbf{x}}\,\frac{d\Omega_{\mathrm{loc}}}{4\pi},
+\end{equation}
+and let $\mathcal{I} := I_\nu / \nu_{\mathrm{loc}}^3 = \psi + \phi$ belong to the curved transport trace space
+\begin{equation*}
+  \begin{aligned}
+  W^2_{\mathrm{GR}}(\Omega\times S^2_{\mathrm{loc}}) := \Big\{&\mathcal{I} \in L^2(d\mu_{\mathrm{GR}}) : \mathcal{L}_{\mathrm{geo}}\mathcal{I} \in L^2(d\mu_{\mathrm{GR}}), \\
+  &\mathcal{I}|_{\partial\Omega} \in L^2\big(\partial\Omega\times S^2_{\mathrm{loc}},\, |\mu_{\mathrm{loc}}|b(r)^2\,d\Omega_{\mathbf{x}}\,d\Omega_{\mathrm{loc}}\big)\Big\},
+  \end{aligned}
+\end{equation*}
+solving the Lindquist--Thorne covariant Boltzmann equation
+\begin{equation}\label{eq:gr-rte}
+  \mathcal{L}_{\mathrm{geo}}\mathcal{I} + \chi_{\mathrm{loc}}\,\mathcal{I} = \omega_0\chi_{\mathrm{loc}}\,\mathcal{S}\mathcal{I},
+\end{equation}
+where $\mathcal{L}_{\mathrm{geo}} = \frac{d}{d\ell_{\mathrm{loc}}}$ is the derivative with respect to local static proper length along null geodesics, under isotropic inner boundary emission $\mathcal{I}|_{r=R_{\mathrm{in}}, \mu_{\mathrm{loc}} > 0} = 1$ and outer vacuum $\mathcal{I}|_{r=R_{\mathrm{out}}, \mu_{\mathrm{loc}} < 0} = 0$. Define the relativistic impact parameter $b_{\mathrm{GR}} := \frac{r\sqrt{1 - \mu_{\mathrm{loc}}^2}}{N(r)}$, the boundary values $b(r) := r/N(r)$, $b_{\mathrm{in}} := b(R_{\mathrm{in}})$, $b_{\mathrm{out}} := b(R_{\mathrm{out}})$, and the exact gravitational escape impact parameter
+\begin{equation}\label{eq:b-esc}
+  \begin{aligned}
+  b_{\mathrm{esc}} &:= \inf_{r \in [R_{\mathrm{in}}, R_{\mathrm{out}}]} \frac{r}{N(r)}, \\
+  \text{Schwarzschild } (2M < R_{\mathrm{in}} < R_{\mathrm{out}}):\quad
+  b_{\mathrm{esc}} &= \begin{cases}
+    b_{\mathrm{out}} & (R_{\mathrm{out}} < 3M), \\
+    3\sqrt{3}M & (R_{\mathrm{in}} < 3M \le R_{\mathrm{out}}), \\
+    b_{\mathrm{in}} & (R_{\mathrm{in}} \ge 3M).
+  \end{cases}
+  \end{aligned}
+\end{equation}
+Let $A_{\mathrm{GR}}$ and $T_{\mathrm{GR}}$ denote the redshifted photon-number (equivalently, fixed-$E_\infty$ energy) returned and escaped fractions ($T_{\mathrm{GR}} = 1 - A_{\mathrm{GR}}$ when $\omega_0 \equiv 1$). Then:
+\begin{enumerate}
+  \item \textbf{(Covariant Liouville Formal Skew-Symmetry and Green Identity)} With respect to $d\mu_{\mathrm{GR}}$, the lifted covariant geodesic operator $\mathcal{L}_{\mathrm{geo}}$ is formally skew-symmetric and satisfies the exact Green boundary identity
+  \begin{equation}\label{eq:gr-ibp}
+    \begin{aligned}
+    \int_{\Omega\times S^2_{\mathrm{loc}}} &\big(f\,\mathcal{L}_{\mathrm{geo}} g + g\,\mathcal{L}_{\mathrm{geo}} f\big)\,d\mu_{\mathrm{GR}} \\
+    &= 2\Bigg[b_{\mathrm{out}}^2\int_{S^2} d\Omega_{\mathbf{x}}\int_{\mu_{\mathrm{loc}}>0}\frac{d\Omega_{\mathrm{loc}}}{4\pi}\mu_{\mathrm{loc}}fg
+      - b_{\mathrm{in}}^2\int_{S^2} d\Omega_{\mathbf{x}}\int_{\mu_{\mathrm{loc}}>0}\frac{d\Omega_{\mathrm{loc}}}{4\pi}\mu_{\mathrm{loc}}fg\Bigg]
+    \end{aligned}
+  \end{equation}
+  for all $f \in W^2_{\mathrm{GR},\mathrm{even}}$ and $g \in W^2_{\mathrm{GR},\mathrm{odd}}$.
+  \item \textbf{(Void-Safe Curved-Spacetime 3D Clumpy Escape Lower Bound)} With shell-averaged $\bar\chi_{\mathrm{loc},*}(r) := \frac{1}{4\pi}\int_{S^2} \chi_{\mathrm{loc}}(r\hat{\mathbf{n}}, E_\infty/N(r))(1 - \omega_0\min(0, \inf_{\ell\text{ odd}} g_\ell))\,d\Omega_{\mathbf{n}}$ (with the Legendre moments $g_\ell$ of $p_{\mathrm{loc}}$) and curved-geodesic slant optical depth
+  \begin{equation}\label{eq:tau-gr}
+    \tau_{\mathrm{GR}}(b) := \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \frac{\bar\chi_{\mathrm{loc},*}(r)\,B(r)\,dr}{\sqrt{1 - N(r)^2 b^2 / r^2}} \qquad (0 \le b < b_{\mathrm{esc}}),
+  \end{equation}
+  every 3D clumpy relativistic shell (including arbitrary vacuum voids and emitters inside the photon sphere $2M < R_{\mathrm{in}} < 3M$) satisfies
+  \begin{equation}\label{eq:thm5-dual}
+    1 - A_{\mathrm{GR}}[\chi_{\mathrm{loc}}] \;\ge\;
+    \left(\frac{b_{\mathrm{esc}}}{b_{\mathrm{in}}}\right)^2 \int_0^1 \frac{2\,du}{2 + \tau_{\mathrm{GR}}(b_{\mathrm{esc}}\sqrt{u})}.
+  \end{equation}
+  In the vacuum limit $\chi_{\mathrm{loc}} \equiv 0$, \eqref{eq:thm5-dual} yields $1 - A_{\mathrm{GR}} \ge (b_{\mathrm{esc}}/b_{\mathrm{in}})^2 = \sin^2\theta_{\mathrm{crit}} =: f_{\mathrm{vac}}$, the Lambertian flux-weighted escape fraction ($\int_{\cos\theta_{\mathrm{crit}}}^1 2\mu_{\mathrm{loc}}\,d\mu_{\mathrm{loc}}$, as distinct from the unweighted solid-angle fraction $\frac{1}{2}(1 - \cos\theta_{\mathrm{crit}})$) corresponding to Synge's~\cite{Synge1966} critical escape half-angle $\theta_{\mathrm{crit}}$. In Schwarzschild spacetime, whenever $R_{\mathrm{out}} \ge 3M$ this recovers $\frac{27M^2}{R_{\mathrm{in}}^2}(1 - 2M/R_{\mathrm{in}})$ for $2M < R_{\mathrm{in}} < 3M$ and $1$ for $R_{\mathrm{in}} \ge 3M$; whereas for a shell confined entirely inside the photon sphere ($2M < R_{\mathrm{in}} < R_{\mathrm{out}} < 3M$), $b_{\mathrm{esc}} = b_{\mathrm{out}}$ and the vacuum fraction reaching $R_{\mathrm{out}}$ is $(b_{\mathrm{out}}/b_{\mathrm{in}})^2$.
+  \item \textbf{(Curved-Spacetime Primal Diffusion Upper Bound for Conservative Scattering $\omega_0 \equiv 1$)} With $\chi_{\mathrm{tr},\mathrm{loc}} := \chi_{\mathrm{loc}}(1 - \omega_0 g_1)$, where $g_1$ is the first Legendre moment of $p_{\mathrm{loc}}$, and $\chi_{\mathrm{tr}, H}(r) := \langle \chi_{\mathrm{tr},\mathrm{loc}}(r,\cdot, E_\infty/N(r))^{-1}\rangle_{S^2}^{-1}$,
+  \begin{equation}\label{eq:thm5-primal}
+    T_{\mathrm{GR}}[\chi_{\mathrm{loc}}] \;\le\; \min\!\left(1,\; \frac{4}{2 + 2\left(\frac{b_{\mathrm{in}}}{b_{\mathrm{out}}}\right)^2 + 3 b_{\mathrm{in}}^2 \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \frac{N(r)^2 B(r)\,\chi_{\mathrm{tr}, H}(r)}{r^2}\,dr}\right),
+  \end{equation}
+  where in Schwarzschild spacetime $N(r)^2 B(r) = \sqrt{1 - 2M/r}$.
+  \item \textbf{(Universal Photon-Sphere Phase-Space Ceiling for Passive Media)} For every passive admissible solution satisfying the physical maximum principle $0 \le \mathcal{I} \le 1$ a.e.\ (conservative or absorbing, with arbitrary 3D clumping, vacuum voids, and arbitrary anisotropic scattering),
+  \begin{equation}\label{eq:thm5-fvac-ub}
+    T_{\mathrm{GR}}[\chi_{\mathrm{loc}}] \;\le\; \left(\frac{b_{\mathrm{esc}}}{b_{\mathrm{in}}}\right)^2 = f_{\mathrm{vac}},
+  \end{equation}
+  so no passive scattering medium can exceed the vacuum escape-cone fraction $f_{\mathrm{vac}}$, and in vacuum \eqref{eq:thm5-dual} and \eqref{eq:thm5-fvac-ub} pinch to exact equality $T_{\mathrm{GR}} = f_{\mathrm{vac}}$. Combining \eqref{eq:thm5-primal} and \eqref{eq:thm5-fvac-ub} gives $T_{\mathrm{GR}} \le \min(f_{\mathrm{vac}},\, \mathrm{UB}_{\mathrm{GR}}^{\mathrm{diff}})$ for conservative passive media.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}
+  \item \emph{Null-geodesic invariants and decoupling of $E_\infty$.} Because $\partial_t$ is a static Killing vector and \eqref{eq:gr-metric} is spherically symmetric, every null geodesic preserves $E_\infty = -p_t = N(r)\nu_{\mathrm{loc}}$ and total angular momentum $J_\infty = r\sqrt{1 - \mu_{\mathrm{loc}}^2}\,\nu_{\mathrm{loc}}$, hence $b_{\mathrm{GR}} = J_\infty / E_\infty = r\sqrt{1 - \mu_{\mathrm{loc}}^2}/N(r)$ is exact along every null geodesic ($\mathcal{L}_{\mathrm{geo}} b_{\mathrm{GR}} \equiv 0$). Elastic scattering in the static frame preserves $\nu_{\mathrm{loc}}$ (and hence $E_\infty$ at each scattering radius $r$), decoupling \eqref{eq:gr-rte} exactly at fixed $E_\infty$.
+  \item \emph{Proof of Part 1 (Complete lifted geodesic generator and Green identity).} In the static orthonormal tetrad $\{e^{\hat{0}} = N\,dt,\, e^{\hat{r}} = B\,dr,\, e^{\hat\theta} = r\,d\theta,\, e^{\hat\phi} = r\sin\theta\,d\phi\}$, parameterize the local propagation direction by $(\mu_{\mathrm{loc}}, \alpha) \in [-1, 1]\times[0, 2\pi)$ via $\hat{\boldsymbol{\Omega}}_{\mathrm{loc}} = \mu_{\mathrm{loc}} e_{\hat{r}} + \sqrt{1 - \mu_{\mathrm{loc}}^2}(\cos\alpha\,e_{\hat\theta} + \sin\alpha\,e_{\hat\phi})$, so $d\Omega_{\mathrm{loc}} = d\mu_{\mathrm{loc}}\,d\alpha$ and $d\Omega_{\mathbf{x}} = \sin\theta\,d\theta\,d\phi$. Along any null geodesic parametrized by local proper length $d\ell_{\mathrm{loc}}$, the complete lifted transport operator on $\Omega \times S^2_{\mathrm{loc}}$ is
+  \begin{equation*}
+    \begin{aligned}
+    \mathcal{L}_{\mathrm{geo}} h =\;&
+      \frac{\mu_{\mathrm{loc}}}{B(r)}\frac{\partial h}{\partial r}
+      + \frac{1 - \mu_{\mathrm{loc}}^2}{B(r)}\left(\frac{1}{r} - \frac{N'(r)}{N(r)}\right)\frac{\partial h}{\partial \mu_{\mathrm{loc}}} \\
+      &+ \frac{\sqrt{1-\mu_{\mathrm{loc}}^2}}{r}\left(\cos\alpha\,\frac{\partial h}{\partial\theta} + \frac{\sin\alpha}{\sin\theta}\,\frac{\partial h}{\partial\phi} - \sin\alpha\cot\theta\,\frac{\partial h}{\partial\alpha}\right),
+    \end{aligned}
+  \end{equation*}
+  where the $-\sin\alpha\cot\theta\,\partial_\alpha$ connection term accounts for rotation of the direction azimuth $\alpha$ relative to the local $(e_{\hat\theta}, e_{\hat\phi})$ frame along great circles on $S^2_{\mathbf{x}}$. Computing the coordinate divergence against the Liouville density $\rho(r, \theta) := \frac{B(r) r^2}{N(r)^2}\sin\theta$:
+  \begin{align*}
+    \partial_r\!\left(\rho\frac{\mu_{\mathrm{loc}}}{B}\right)
+    &+ \partial_{\mu_{\mathrm{loc}}}\!\left(\rho\frac{1-\mu_{\mathrm{loc}}^2}{B}\!\left(\frac{1}{r} - \frac{N'}{N}\right)\right) \\
+    &= \sin\theta\,\mu_{\mathrm{loc}}\!\left[\frac{d}{dr}\!\left(\frac{r^2}{N^2}\right) - 2\frac{r^2}{N^2}\!\left(\frac{1}{r} - \frac{N'}{N}\right)\right] \equiv 0, \\
+    \partial_\theta\!\left(\rho\frac{\sqrt{1-\mu_{\mathrm{loc}}^2}}{r}\cos\alpha\right)
+    &+ \partial_\phi\!\left(\rho\frac{\sqrt{1-\mu_{\mathrm{loc}}^2}}{r}\frac{\sin\alpha}{\sin\theta}\right) \\
+    &+ \partial_\alpha\!\left(-\rho\frac{\sqrt{1-\mu_{\mathrm{loc}}^2}}{r}\sin\alpha\cot\theta\right) \\
+    &= \frac{B r}{N^2}\sqrt{1-\mu_{\mathrm{loc}}^2}\big(\cos\theta\cos\alpha + 0 - \sin\theta\cot\theta\cos\alpha\big) \equiv 0.
+  \end{align*}
+  Coordinate-independently, writing the tangential operator intrinsically as the $C^\infty$ horizontal geodesic spray on the closed unit tangent bundle $T^1 S^2_{\mathbf{x}}$ eliminates coordinate-pole singularities at $\theta \in \{0, \pi\}$, and because $N, B \in C^2([R_{\mathrm{in}}, R_{\mathrm{out}}])$ are strictly positive with $r \ge R_{\mathrm{in}} > 0$, the lifted geodesic vector field $\mathbf{V}_{\mathrm{geo}}$ is $C^1$ (globally Lipschitz) and $d\mu_{\mathrm{GR}}$-divergence-free on the compact manifold-with-boundary $X := \bar\Omega \times S^2_{\mathrm{loc}}$. By Picard--Lindel\"of, $\mathbf{V}_{\mathrm{geo}}$ generates a unique $C^1$ volume-preserving local flow $\Phi_s$ on $X$ along which $b_{\mathrm{GR}} = b(r)\sqrt{1-\mu_{\mathrm{loc}}^2}$ is conserved. To extend the Green identity rigorously to every $f, g \in W^2_{\mathrm{GR}}(\Omega \times S^2_{\mathrm{loc}})$, apply Sard's theorem to $b(r) = r/N(r) \in C^2([R_{\mathrm{in}}, R_{\mathrm{out}}])$: the set $Z := K_b \cup \{b_{\mathrm{in}}, b_{\mathrm{out}}\}$ (where $K_b := b(\{r : b'(r) = 0\})$ is the critical-value set) has one-dimensional Lebesgue measure zero. Define the $\Phi_s$-invariant preimage $\mathcal{N} := \{b_{\mathrm{GR}} \in Z\}$. For each fixed $r \in (R_{\mathrm{in}}, R_{\mathrm{out}})$, $\mu_{\mathrm{loc}} \mapsto b_{\mathrm{GR}} = b(r)\sqrt{1-\mu_{\mathrm{loc}}^2}$ has non-vanishing derivative away from $\mu_{\mathrm{loc}} = 0$, so by Fubini's theorem $\mathcal{N}$ has $d\mu_{\mathrm{GR}}$-measure zero in $X$, and its boundary intersection $\mathcal{N} \cap \Gamma_\pm$ has $d\sigma_\pm$-measure zero on $\Gamma_\pm$ (with $d\sigma_\pm := b(r)^2|\mu_{\mathrm{loc}}|\,d\Omega_{\mathbf{x}}\,\frac{d\Omega_{\mathrm{loc}}}{4\pi}$). Along any trajectory in the $\Phi_s$-invariant complement $X \setminus \mathcal{N}$, every radial turning point ($\mu_{\mathrm{loc}} = 0$) is non-degenerate with $\dot\mu_{\mathrm{loc}} = +b'(r)/(B(r)b(r)) \neq 0$ (matching the $\partial_{\mu_{\mathrm{loc}}}$ coefficient of $\mathcal{L}_{\mathrm{geo}}$ since $b'/b = 1/r - N'/N$), so $\mathbf{V}_{\mathrm{geo}} \neq 0$ everywhere on $X \setminus \mathcal{N}$ and trajectories cannot linger at turning points; moreover, every trajectory in $X \setminus \mathcal{N}$ reaching $r \in \{R_{\mathrm{in}}, R_{\mathrm{out}}\}$ has $b_{\mathrm{GR}} \notin \{b_{\mathrm{in}}, b_{\mathrm{out}}\}$ and hence $|\mu_{\mathrm{loc}}| = \sqrt{1 - b_{\mathrm{GR}}^2/b(r)^2} > 0$, meeting $\partial\Omega$ strictly transversely. Thus $X \setminus \mathcal{N}$ partitions cleanly into two $\Phi_s$-invariant measurable sets: (a)~an interior trapped set $\mathcal{T}$ of trajectories remaining strictly inside $\Omega$ for all $s \in \mathbb{R}$, on which $U_s h := h\circ\Phi_s$ forms a strongly continuous unitary group on $L^2(\mathcal{T}, d\mu_{\mathrm{GR}})$: because $\mathbf{V}_{\mathrm{geo}}$ is $C^1$ and non-vanishing on $X \setminus \mathcal{N}$, local flow-box straightening coordinates around any point of $\Omega\times S^2_{\mathrm{loc}} \setminus \mathcal{N}$ imply that every $h \in W^2_{\mathrm{GR}}$ restricts to $s \mapsto h(\Phi_s(x)) \in H^1_{\mathrm{loc}}(\mathbb{R})$ with $\frac{d}{ds}h(\Phi_s(x)) = (\mathcal{L}_{\mathrm{geo}} h)(\Phi_s(x))$ for a.e.\ $x \in \mathcal{T}$, whence $(U_s h - h)/s = s^{-1}\int_0^s U_t(\mathcal{L}_{\mathrm{geo}} h)\,dt \to \mathcal{L}_{\mathrm{geo}} h$ in $L^2(\mathcal{T}, d\mu_{\mathrm{GR}})$ as $s \to 0$; by Stone's theorem, $\mathcal{L}_{\mathrm{geo}}|_{\mathcal{T}}$ agrees with the skew-adjoint generator of $U_s$, giving $\int_{\mathcal{T}}(f\mathcal{L}_{\mathrm{geo}} g + g\mathcal{L}_{\mathrm{geo}} f)\,d\mu_{\mathrm{GR}} = 0$ identically; and (b)~the escaping set $X \setminus (\mathcal{T}\cup\mathcal{N})$ of trajectories entering transversely at $y \in \Gamma_- \setminus \mathcal{N}$ and exiting transversely at $\Phi_{\ell(y)}(y) \in \Gamma_+ \setminus \mathcal{N}$ after finite proper length $\ell(y) < \infty$. On the escaping set, Liouville's theorem yields the exact characteristic disintegration $d\mu_{\mathrm{GR}} = ds\,d\sigma_-(y)$; by Fubini's theorem and local flow-box coordinates, $s \mapsto f(\Phi_s(y)), g(\Phi_s(y)) \in H^1((0, \ell(y)))$ for $\sigma_-$-a.e.\ $y$, so the one-dimensional product rule and fundamental theorem of calculus give $\int_0^{\ell(y)}(f\mathcal{L}_{\mathrm{geo}} g + g\mathcal{L}_{\mathrm{geo}} f)\,ds = (fg)(\Phi_{\ell(y)}(y)) - (fg)(y)$. Integrating over $\Gamma_-$ against $d\sigma_-$ (justified by $L^1$ integrability from the graph and boundary-trace norms of $W^2_{\mathrm{GR}}$) proves the general Green identity $\int_{\Omega\times S^2_{\mathrm{loc}}}(f\mathcal{L}_{\mathrm{geo}} g + g\mathcal{L}_{\mathrm{geo}} f)\,d\mu_{\mathrm{GR}} = \int_{\Gamma_+} fg\,d\sigma_+ - \int_{\Gamma_-} fg\,d\sigma_-$ for all $f, g \in W^2_{\mathrm{GR}}$; specializing to $f \in W^2_{\mathrm{GR},\mathrm{even}}$ and $g \in W^2_{\mathrm{GR},\mathrm{odd}}$ (so $\mu_{\mathrm{loc}} fg$ is even in $\hat{\boldsymbol{\Omega}}_{\mathrm{loc}}$) yields \eqref{eq:gr-ibp}.
+  \item \emph{Redshifted photon-number flux normalization.} At fixed $E_\infty$, the conserved photon-number flux per unit $dE_\infty\,dt$ across a sphere of radius $r$ is $\int_{S^2} r^2 d\Omega_{\mathbf{x}} \int_{S^2} d\Omega_{\mathrm{loc}}\,\mu_{\mathrm{loc}}\,\frac{E_\infty^2}{N(r)^2}\,\mathcal{I}$. For $\mathcal{I}|_{R_{\mathrm{in}}, \mu_{\mathrm{loc}} > 0} = 1$, the emitted flux is proportional to $4\pi^2 b_{\mathrm{in}}^2$. Pairing the parity equations $\mathcal{L}_{\mathrm{geo}}\phi + \mathcal{K}_+\psi = 0$, $\mathcal{L}_{\mathrm{geo}}\psi + \mathcal{K}_-\phi = 0$ with $(\psi, \phi)$ under $d\mu_{\mathrm{GR}}$ and applying \eqref{eq:gr-ibp} yields the exact curved-spacetime dissipation identity:
+  \begin{align*}
+    \pi b_{\mathrm{in}}^2 \big(1 - A_{\mathrm{GR}}\big)
+    =\;& \langle \psi, \mathcal{K}_+\psi \rangle_{\mu_{\mathrm{GR}}} + \langle \phi, \mathcal{K}_-\phi \rangle_{\mu_{\mathrm{GR}}} \\
+      &+ 2 b_{\mathrm{in}}^2\int_{S^2}d\Omega_{\mathbf{x}}\int_{\mu_{\mathrm{loc}}>0}\frac{d\Omega_{\mathrm{loc}}}{4\pi}\mu_{\mathrm{loc}}\phi(R_{\mathrm{in}})^2 \\
+      &+ 2 b_{\mathrm{out}}^2\int_{S^2}d\Omega_{\mathbf{x}}\int_{\mu_{\mathrm{loc}}>0}\frac{d\Omega_{\mathrm{loc}}}{4\pi}\mu_{\mathrm{loc}}\phi(R_{\mathrm{out}})^2.
+  \end{align*}
+  \item \emph{Proof of Part 2 (Curved-spacetime dual lower bound, $b_{\mathrm{GR}} = 0$ and $\mu_{\mathrm{loc}} = 0$ regularity).} Note that $b_{\mathrm{GR}}^2 = \frac{r^2(1 - \mu_{\mathrm{loc}}^2)}{N(r)^2} \in C^1(\bar\Omega\times S^2_{\mathrm{loc}})$ has no conical singularity at $b_{\mathrm{GR}} = 0$ ($\mu_{\mathrm{loc}} = \pm 1$). Fix $\delta \in (0, b_{\mathrm{esc}})$ and $h \in C^\infty_c([0, (b_{\mathrm{esc}} - \delta)^2))$, and set $\tilde\phi_\delta := \operatorname{sgn}(\mu_{\mathrm{loc}})\,h(b_{\mathrm{GR}}^2)$. On $\operatorname{supp}(\tilde\phi_\delta)$, by \eqref{eq:b-esc} we have $b_{\mathrm{GR}} \le b_{\mathrm{esc}} - \delta < \inf_{r \in [R_{\mathrm{in}}, R_{\mathrm{out}}]} r/N(r)$, so
+  \begin{equation*}
+    \mu_{\mathrm{loc}}^2 = 1 - \frac{N(r)^2 b_{\mathrm{GR}}^2}{r^2} \;\ge\; 1 - \left(\frac{b_{\mathrm{esc}} - \delta}{b_{\mathrm{esc}}}\right)^2 > 0
+    \qquad \forall r \in [R_{\mathrm{in}}, R_{\mathrm{out}}].
+  \end{equation*}
+  Thus $\operatorname{supp}(\tilde\phi_\delta)$ stays strictly away from the turning-point locus $\{\mu_{\mathrm{loc}} = 0\}$ (trapped rays with $b_{\mathrm{GR}} > b_{\mathrm{esc}}$ lie outside $\operatorname{supp}(\tilde\phi_\delta)$, where $\tilde\phi_\delta \equiv 0$). Hence $\tilde\phi_\delta \in C^1(\bar\Omega\times S^2_{\mathrm{loc}}) \subset W^2_{\mathrm{GR},\mathrm{odd}}$ and $\mathcal{L}_{\mathrm{geo}}\tilde\phi_\delta \equiv 0$ classically everywhere in $\Omega\times S^2_{\mathrm{loc}}$. Changing variable at fixed $r$ from $\mu_{\mathrm{loc}}$ to $b = r\sqrt{1-\mu_{\mathrm{loc}}^2}/N(r) \in [0, b_{\mathrm{esc}})$ gives $\frac{r^2}{N^2}\mu_{\mathrm{loc}}\,d\mu_{\mathrm{loc}} = -b\,db$ and $\frac{B r^2}{N^2}\,d\mu_{\mathrm{loc}} = -\frac{B b\,db}{\sqrt{1 - N^2 b^2/r^2}}$, yielding (with $\mathbf{q} \equiv 0$)
+  \begin{equation*}
+    \pi b_{\mathrm{in}}^2 \big(1 - A_{\mathrm{GR}}\big)
+    \;\ge\; 4\pi \int_0^{b_{\mathrm{esc}}} \Big[2 h(b^2) - \big(2 + \tau_{\mathrm{GR}}(b)\big) h(b^2)^2\Big]\,b\,db.
+  \end{equation*}
+  Since $\chi_{\mathrm{loc}} \in L^\infty(\Omega)$, Tonelli's theorem gives $\int_0^{b_{\mathrm{esc}}}\tau_{\mathrm{GR}}(b)\,b\,db = \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}}\bar\chi_{\mathrm{loc},*}(r)\frac{B(r)r^2}{N(r)^2}(1 - \sqrt{1 - N(r)^2 b_{\mathrm{esc}}^2/r^2})\,dr < \infty$ (even when $\tau_{\mathrm{GR}}(b)$ diverges logarithmically as $b \uparrow b_{\mathrm{esc}}$). Approximating $h_*(s) := (2 + \tau_{\mathrm{GR}}(\sqrt{s}))^{-1} \in [0, \frac{1}{2}]$ by $h_n \in C^\infty_c([0, (b_{\mathrm{esc}} - \delta_n)^2))$ with $0 \le h_n \le \frac{1}{2}$ and applying dominated convergence yields \eqref{eq:thm5-dual} via $u = b^2/b_{\mathrm{esc}}^2$. In Schwarzschild spacetime, $\frac{d}{dr}(r/\sqrt{1-2M/r}) = \frac{r - 3M}{r(1-2M/r)^{3/2}}$ is strictly negative on $(2M, 3M)$, vanishes at $r = 3M$ (value $3\sqrt{3}M$), and is strictly positive on $(3M, \infty)$, establishing all three branches of \eqref{eq:b-esc} and the vacuum limits.
+  \item \emph{Proof of Part 3 (Curved-spacetime primal diffusion upper bound, including degenerate $R_{\mathrm{bulk}} = 0$).} Assume $\omega_0 \equiv 1$ and set $R_{\mathrm{bulk}} := \frac{3}{4\pi}\int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \frac{N(r)^2 B(r)\,\chi_{\mathrm{tr}, H}(r)}{r^2}\,dr$.
+  \begin{itemize}
+    \item \emph{Degenerate case $R_{\mathrm{bulk}} = 0$ (including $b_{\mathrm{in}} > b_{\mathrm{out}}$):} Take a constant trial $\tilde\psi \equiv c \in \mathbb{R}$ with $\mathbf{r} \equiv 0 \in L^2_{\mathrm{odd}}(d\mu_{\mathrm{GR}})$. The curved-spacetime primal inequality gives $\pi b_{\mathrm{in}}^2 T_{\mathrm{GR}} \le 2\pi b_{\mathrm{in}}^2 (1 - c)^2 + 2\pi b_{\mathrm{out}}^2 c^2$. Minimizing at $c_* = b_{\mathrm{in}}^2/(b_{\mathrm{in}}^2 + b_{\mathrm{out}}^2)$ gives $T_{\mathrm{GR}} \le \frac{2 b_{\mathrm{out}}^2}{b_{\mathrm{in}}^2 + b_{\mathrm{out}}^2} = \frac{4}{2 + 2(b_{\mathrm{in}}/b_{\mathrm{out}})^2}$. Capping by $1$ yields \eqref{eq:thm5-primal}.
+    \item \emph{Non-degenerate case $R_{\mathrm{bulk}} > 0$:} For constants $u_{\mathrm{in}}, u_{\mathrm{out}} \in \mathbb{R}$, define the Lipschitz radial trial
+    \begin{equation*}
+      \tilde\psi(r) := u_{\mathrm{in}} + \frac{u_{\mathrm{out}} - u_{\mathrm{in}}}{R_{\mathrm{bulk}}}\cdot\frac{3}{4\pi}\int_{R_{\mathrm{in}}}^{r}\frac{N(s)^2 B(s)\,\chi_{\mathrm{tr},H}(s)}{s^2}\,ds \;\in\; W^2_{\mathrm{GR},\mathrm{even}},
+    \end{equation*}
+    and set $\mathbf{r} := \chi_{\mathrm{tr},\mathrm{loc}}^{-1/2}\frac{\mu_{\mathrm{loc}}}{B(r)}\tilde\psi'(r)$ on $\{\chi_{\mathrm{tr},H}(r) > 0\}$ and $\mathbf{r} := 0$ on $\{\chi_{\mathrm{tr},H}(r) = 0\}$. Then $\mathcal{K}_-^{1/2}\mathbf{r} = \mathcal{L}_{\mathrm{geo}}\tilde\psi$ a.e.\ and $\|\mathbf{r}\|_{\mu_{\mathrm{GR}}}^2 = \frac{4\pi}{3}\int_{\{\chi_{\mathrm{tr},H}>0\}}\frac{r^2}{N^2 B\chi_{\mathrm{tr},H}}\tilde\psi'(r)^2\,dr = \frac{(u_{\mathrm{out}} - u_{\mathrm{in}})^2}{R_{\mathrm{bulk}}} < \infty$. Applying the curved primal inequality yields
+    \begin{equation*}
+      \pi b_{\mathrm{in}}^2 T_{\mathrm{GR}} \;\le\; \frac{(u_{\mathrm{in}} - u_{\mathrm{out}})^2}{R_{\mathrm{bulk}}} + 2\pi b_{\mathrm{in}}^2(1 - u_{\mathrm{in}})^2 + 2\pi b_{\mathrm{out}}^2 u_{\mathrm{out}}^2,
+    \end{equation*}
+    and minimizing this three-resistor quadratic over $(u_{\mathrm{in}}, u_{\mathrm{out}})$ and capping by $1$ gives \eqref{eq:thm5-primal}.
+  \end{itemize}
+  \item \emph{Proof of Part 4 (Photon-sphere bottleneck ceiling).} Assume $0 \le \mathcal{I} \le 1$ a.e.\ on $\Omega\times S^2_{\mathrm{loc}}$, so $\psi \ge 0$ a.e.\ and $2\phi(\hat{\boldsymbol{\Omega}}_{\mathrm{loc}}) = \mathcal{I}(\hat{\boldsymbol{\Omega}}_{\mathrm{loc}}) - \mathcal{I}(-\hat{\boldsymbol{\Omega}}_{\mathrm{loc}}) \le 1$ a.e. Let $r_* \in [R_{\mathrm{in}}, R_{\mathrm{out}}]$ minimize the continuous function $b(r) = r/N(r)$, so $b(r_*) = b_{\mathrm{esc}}$. For any $\delta > 0$, choose a smooth radial cutoff $\eta_\delta \in C^\infty([R_{\mathrm{in}}, R_{\mathrm{out}}])$ with $\eta_\delta(R_{\mathrm{in}}) = 0$, $\eta_\delta(R_{\mathrm{out}}) = 1$, $\eta_\delta' \ge 0$, and $\operatorname{supp}(\eta_\delta') \subset [R_{\mathrm{in}}, R_{\mathrm{out}}] \cap (r_* - \delta, r_* + \delta)$. Applying the Green identity \eqref{eq:gr-ibp} directly on $\Omega$ with $f = \eta_\delta \in W^2_{\mathrm{GR},\mathrm{even}}$ and $g = \phi \in W^2_{\mathrm{GR},\mathrm{odd}}$ (using $\mathcal{L}_{\mathrm{geo}}\phi = -\mathcal{K}_+\psi$, $\mathcal{L}_{\mathrm{geo}}\eta_\delta = \frac{\mu_{\mathrm{loc}}}{B(r)}\eta_\delta'(r)$, and $2\phi(R_{\mathrm{out}}) = \mathcal{I}(R_{\mathrm{out}}, \hat{\boldsymbol{\Omega}}_{\mathrm{loc}})$ for $\mu_{\mathrm{loc}} > 0$) yields
+  \begin{align*}
+    \pi b_{\mathrm{in}}^2 T_{\mathrm{GR}}
+    =\;& -\int_{\Omega\times S^2_{\mathrm{loc}}}\eta_\delta(r)\,\chi_{\mathrm{loc}}(1 - \omega_0)\psi\,d\mu_{\mathrm{GR}} \\
+       & + \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \eta_\delta'(r)\,b(r)^2 \left(\int_{S^2} d\Omega_{\mathbf{x}}\int_{\mu_{\mathrm{loc}}>0}\frac{d\Omega_{\mathrm{loc}}}{4\pi}\,\mu_{\mathrm{loc}}\big(2\phi(r)\big)\right) dr.
+  \end{align*}
+  Since $\eta_\delta \ge 0$, $\chi_{\mathrm{loc}}(1-\omega_0)\psi \ge 0$, $\eta_\delta' \ge 0$, $2\phi \le 1$ a.e., and $\int_{S^2}d\Omega_{\mathbf{x}}\int_{\mu_{\mathrm{loc}}>0}\frac{d\Omega_{\mathrm{loc}}}{4\pi}\mu_{\mathrm{loc}} = \pi$, we obtain $\pi b_{\mathrm{in}}^2 T_{\mathrm{GR}} \le \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}}\eta_\delta'(r)\,\pi b(r)^2\,dr$. Because $\int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}}\eta_\delta'(r)\,dr = 1$ and $b(r)$ is continuous, letting $\delta \downarrow 0$ yields $\pi b_{\mathrm{in}}^2 T_{\mathrm{GR}} \le \pi b(r_*)^2 = \pi b_{\mathrm{esc}}^2$, proving $T_{\mathrm{GR}} \le (b_{\mathrm{esc}}/b_{\mathrm{in}})^2 = f_{\mathrm{vac}}$.
+\end{enumerate}
+\end{proof}
+
+
+\section{Numerical and Relativistic Verification}
+\label{sec:numerics}
+
+To test representative regimes of all five theorems far beyond analytically solvable one-dimensional benchmarks, we ran six suites of direct three-dimensional Monte Carlo, discrete-ordinates, elliptic diffusion-conductance, and curved-spacetime null-geodesic calculations with $60$ configurations in total: $58$ theorem-verification configurations ($52$ GPU Monte Carlo plus $6$ deterministic $S_{192}$ uniform benchmarks) across representative regimes of Theorems~\ref{thm:slab-3d}--\ref{thm:gr-rt}, plus $2$ oblique-beam negative-control geometries in Suite~6. Complete parameter specifications, seeds, voxel geometries, certified continuum enclosures, and numerical convergence tables are documented in Appendix~\ref{app:specs}.
+
+\subsection{Numerical Methodology}
+\label{sec:num-methods}
+
+All three-dimensional transmittances, reflectances, absorptances, spherical escape fractions, and Schwarzschild escape fractions are computed by direct Woodcock delta-tracking Monte Carlo with zero transport closures or surrogates, executed on a CUDA GPU with fixed deterministic master seed ($20261225$) and per-suite step caps ($1.5 \times 10^6$ for Suites~1, 2a, 3, 4, and~6; $2 \times 10^5$ for Suite~2b clumpy runs; $2.4 \times 10^4$ RK4 steps for Suite~5; and $2\times 10^5$--$2.5\times 10^5$ or $2.4\times 10^4$--$1.2\times 10^5$ across convergence checks, yielding $0$ unfinished photon packets across all $60/60$ cases and all convergence checks):
+\begin{itemize}
+  \item \textbf{Three-dimensional slabs and spherical shells (Suites 1--4 and 6):} Voxelized $16^3$ periodic slabs and $16 \times 16 \times 32$ spherical shells with Woodcock free-path tracking (single-precision GPU arithmetic with uniform variates clamped below $10^{-7}$ and polar-direction guard $|u_z| > 0.99999$; Appendix~\ref{app:specs}), Henyey--Greenstein and Cardano Rayleigh phase-function sampling, and $10^6$ photon packets per case in Suites~1, 3, and~6, $5 \times 10^5$ per illuminated side ($10^6$ total) in Suite~2a, $5 \times 10^5$ per case in Suites~2b (clumpy, periodically tiled along $z$ with $z_{\mathrm{period}}=1$ to depth $L=80$, with two representative cases verified against $L=160$ to $\le 1.28\sigma$ and zero observed leaked packets out of $2.5\times 10^5$) and~5, and $5 \times 10^5$ per spectral band in Suite~4 ($10^6$ total for 2-band and $2 \times 10^6$ total for 4-band cases), achieving binomial standard errors $\mathrm{SE} \le 7.1 \times 10^{-4}$ in every suite (per illuminated side in Suite~2a and per band in Suite~4), and exact multinomial antisymmetric $\mathrm{SE}_{\mathrm{antisym}} \le 9.0 \times 10^{-4}$ in Suite~2a.
+  \item \textbf{High-order one-dimensional reference solutions and interval-certified continuum $H^1(\Omega)$ enclosures:} One-dimensional homogeneous plane-parallel benchmarks use double-Gauss $S_{192}$ adding--doubling ($96$ quadrature angles per hemisphere, Legendre truncation $\ell_{\max} \le 190$), converged against $S_{256}$ ($128$ angles/hemisphere) to $\le 3.11 \times 10^{-11}$ on the six benchmark pairs of Table~\ref{tab:conv-sn} spanning $\tau \in [0.01, 10]$ and $g \in [0, 0.95]$ (and to $< 10^{-10}$ across those pairs plus sampled corner checks at $(0.01, 0.95)$ and $(7, 0.95)$, with cross-platform BLAS rounding sensitivity at the $10^{-10}$ level; Appendix~\ref{app:specs}). For staggered non-percolating voids ($\tau_{\mathrm{tr},H} \equiv 0$), we certify strictly sub-unity continuum upper bounds directly from Lemma~\ref{lem:void-safe-pd}(3) (and prove a positive Dirichlet resistance floor for Theorem~\ref{thm:slab-3d}(3)) via the explicit periodic $H^1(\Omega)$ distance trial potential $u = d_2/(d_1 + d_2)$ using directed-rounding interval arithmetic (Appendix~\ref{app:specs}), obtaining mathematically certified continuum ceilings $U_{H^1} \le 0.7150$ ($\bar\tau=5, g=0$), $\le 0.9411$ ($\bar\tau=5, g=0.85$), $\le 0.4806$ ($\bar\tau=15, g=0$), and $\le 0.7797$ (Suite~4 four-band void). For diagnostic comparison only, we also report non-certified three-dimensional finite-volume Robin-diffusion ($16^3$ and $32^3$) and Dirichlet ($16^3$) numerical estimates, kept strictly separate from certified bounds.
+  \item \textbf{Curved-spacetime null-geodesic ray tracing (Suite 5):} Photons emitted isotropically in the static orthonormal frame at $r = R_{\mathrm{in}}$ are integrated along Schwarzschild null geodesics via single-precision fourth-order Runge--Kutta ($d\ell = 0.05M$, with three representative configurations verified against $d\ell = 0.01M$ to $\le 0.51\sigma$ and $0$ unfinished packets; Appendix~\ref{app:specs}), coupled to local Woodcock scattering in the orthonormal frame, with $5 \times 10^5$ photons per case.
+\end{itemize}
+All $58$ theorem-verification configurations satisfy every proven inequality within $1.4\,\mathrm{SE}$ (well within the $4\,\mathrm{SE}$ acceptance test) with \textbf{zero violations} ($0/58$) and \textbf{zero unfinished photons} ($0/60$), while the $2$ Suite~6 oblique-beam negative-control geometries show that the floor $L(\bar\tau)$ does not hold for unrestricted oblique collimated illumination. In Tables~\ref{tab:suite1}--\ref{tab:suites36}, every displayed analytical or $H^1$-certified lower bound is rounded strictly \emph{downward} and every displayed proven upper bound is rounded strictly \emph{upward} (outward rounding), so every tabulated proven inequality holds literally for deterministic solvers ($S_{192}$) and within Monte Carlo sampling uncertainty ($\le 1.4\,\mathrm{SE}$) for GPU Monte Carlo estimates.
+
+\subsection{Three-Dimensional Clumpy Slabs, Anisotropy, and Void Tightening (Suite 1)}
+\label{sec:suite1}
+
+Figure~\ref{fig:fig1} and Table~\ref{tab:suite1} summarize the $18$-case Suite~1 test of Theorem~\ref{thm:slab-3d}, covering three-dimensional Kolmogorov turbulent clouds ($\sigma_{\ln} = 1.4$, $\bar\tau \in [0.5, 15]$, $g_1 \in [-0.5, 0.95]$ plus Rayleigh scattering), lognormal clouds, slabs perforated by $50\%$ through-going vertical vacuum channels, three staggered non-percolating vacuum-void configurations (two displayed in Table~\ref{tab:suite1}), and three adversarial anti-porosity geometries (an isolated mid-plane high-density island and two three-dimensional checkerboards).
+
+\begin{table}[t]
+  \centering
+  \caption{Selected Suite~1 direct three-dimensional GPU Monte Carlo benchmarks ($10^6$ photons/case, $0$ unfinished) for Theorem~\ref{thm:slab-3d}. Column ``Proven UB'' reports the certified continuum $H^1(\Omega)$ upper bound (Appendix~\ref{app:specs}) for staggered non-percolating voids ($\tau_{\mathrm{tr},H} = 0$) and the analytical one-dimensional harmonic ceiling $4/(3\tau_{\mathrm{tr},H}+4)$ for all other rows. All proven lower bounds are outward-rounded downward and all proven upper bounds upward.}
+  \label{tab:suite1}
+  \small\setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{lccccc}
+    \toprule
+    3D Medium ($\bar\tau, g_1$) & $\bar\tau_{\mathrm{tr}}$ & $\mathrm{LB}_{\mathrm{SM}}$ & $T_{\mathrm{1D}}$ ($S_{192}$) & $T_{\mathrm{3D}}$ (GPU MC) & Proven UB \\
+    \midrule
+    Kolmogorov ($0.5, 0$) & $0.50$ & $0.7011$ & $0.7042$ & $0.7589 \pm 0.0004$ & $0.9480$ \\
+    Kolmogorov ($2.0, 0$) & $2.00$ & $0.3862$ & $0.3901$ & $0.5269 \pm 0.0005$ & $0.8199$ \\
+    Kolmogorov ($5.0, 0$) & $5.00$ & $0.2059$ & $0.2077$ & $0.3635 \pm 0.0005$ & $0.6455$ \\
+    Kolmogorov ($15.0, 0$) & $15.00$ & $0.0808$ & $0.0812$ & $0.2015 \pm 0.0004$ & $0.3777$ \\
+    Kolmogorov ($5.0, -0.5$) & $7.50$ & $0.1485$ & $0.1493$ & $0.2899 \pm 0.0005$ & $0.5483$ \\
+    Kolmogorov ($5.0, +0.85$) & $0.75$ & $0.5991$ & $0.6133$ & $0.6920 \pm 0.0005$ & $0.9239$ \\
+    Kolmogorov ($10.0, +0.95$) & $0.50$ & $0.6711$ & $0.6940$ & $0.7492 \pm 0.0004$ & $0.9480$ \\
+    Kolmogorov ($5.0$, Rayleigh) & $5.00$ & $0.2059$ & $0.2076$ & $0.3627 \pm 0.0005$ & $0.6455$ \\
+    $50\%$ Vertical Voids ($5.0, 0$) & $5.00$ & $0.2059$ & $0.2077$ & $0.3811 \pm 0.0005$ & $1.0000$ \\
+    Staggered Voids ($5.0, 0$) & $5.00$ & $0.2059$ & $0.2077$ & $0.2442 \pm 0.0004$ & $0.7150^\dagger$ \\
+    Staggered Voids ($15.0, 0$) & $15.00$ & $0.0808$ & $0.0812$ & $0.1219 \pm 0.0003$ & $0.4806^\dagger$ \\
+    Adversarial Checker ($1.0, 0$) & $1.00$ & $0.5493$ & $0.5534$ & $0.5637 \pm 0.0005$ & $0.8753$ \\
+    \bottomrule
+  \end{tabular}
+  \\[2pt]
+  {\footnotesize $^\dagger$Certified continuum $H^1(\Omega)$ upper bound (Appendix~\ref{app:specs}); non-certified $16^3$/$32^3$ FV Robin estimates are $0.3443$/$0.3564$ ($\bar\tau=5$) and $0.1681$/$0.1763$ ($\bar\tau=15$).}
+\end{table}
+
+Three findings stand out. First, $S_{192}$ reference comparisons confirm that $L(\bar\tau)$ stays within $0.982\%$ relative (peaking near $\bar\tau \approx 2.50$) and $0.004181$ absolute ($< 0.42$ percentage points, peaking near $\bar\tau \approx 1.24$) of one-dimensional Chandrasekhar transmittance across $\bar\tau \in [0.01, 100]$ (and matches both limits $\bar\tau \to 0, \infty$ with ratio unity). Second, for the three staggered non-percolating void configurations where every depth slice intersects zero-opacity cells ($\tau_{\mathrm{tr},H} = 0$, rendering the one-dimensional harmonic upper bound trivial at $1.0000$), the explicit continuum $H^1(\Omega)$ distance potential (Appendix~\ref{app:specs}) certifies strictly sub-unity bounds $U_{H^1} \le 0.7150$ at $\bar\tau = 5, g_1 = 0$ (above $T_{\mathrm{3D}} = 0.2442$; diagnostic non-certified $16^3$/$32^3$ FV Robin estimates $0.3443$/$0.3564$, $16^3$ FV Dirichlet $0.4456$), $U_{H^1} \le 0.9411$ at $\bar\tau = 5, g_1 = 0.85$ (above $T_{\mathrm{3D}} = 0.6217$; non-certified $16^3$ FV Robin $0.7538$), and $U_{H^1} \le 0.4806$ at $\bar\tau = 15, g_1 = 0$ (above $T_{\mathrm{3D}} = 0.1219$; non-certified $16^3$/$32^3$ FV Robin $0.1681$/$0.1763$, $16^3$ FV Dirichlet $0.2113$). Third, even on the three adversarial anti-porosity geometries specifically designed to trap photons, $T_{\mathrm{3D}}$ remained strictly above $T_{\mathrm{1D}}(\bar\tau)$ (by $+0.0103$ to $+0.1628$), consistent with Open Question~1.
+
+\subsection{Non-Conservative Absorption and Semi-Infinite Bond Albedo (Suite 2)}
+\label{sec:suite2}
+
+Suite~2 verifies Theorem~\ref{thm:noncons} on $6$ finite absorbing three-dimensional slabs ($5$ Kolmogorov slabs with $\bar\tau = 3$, $\omega_0 \in \{0.50, 0.80, 0.95\}$, $g_1 \in \{0, 0.5\}$, plus spatially heterogeneous $\omega_0(\mathbf{x})$, and $1$ staggered-void absorbing slab with $\chi_{\mathrm{tr},H} \equiv 0$, $\bar\tau = 3, \omega_0 = 0.80$) and $10$ semi-infinite atmospheres ($6$ uniform $S_{192}$ benchmarks plus $4$ three-dimensional clumpy GPU Monte Carlo atmospheres with $\sigma_{\ln} = 0.6$ replicated periodically at $z_{\mathrm{period}}=1$ to depth $L=80$). Every finite slab satisfies all separated inequalities on $1 - \bar R_{\mathrm{3D}}$, $\bar{\mathcal{A}}_{\mathrm{3D}}$, and $1 - \bar R_{\mathrm{3D}} + T_{\mathrm{3D}}$: at $\bar\tau = 3, \omega_0 = 0.95, g_1 = 0$, $\bar{\mathcal{A}}_{\mathrm{3D}} = 0.1948 \pm 0.0004$ (with exact multinomial antisymmetric uncertainty $\mathrm{SE}_{\mathrm{antisym}} = 0.000895$; Appendix~\ref{app:specs}) sits strictly beneath the void-safe rational ceiling $0.2609$, the sharpened Theorem~\ref{thm:noncons}(1) exponential ceiling $1 - e^{-0.30} \le 0.2592$, and the exact depth-resolved one-dimensional Sturm--Liouville primal ceiling $0.2564$ obtained from~\eqref{eq:primal-S}; on the void-containing absorbing slab ($\chi_{\mathrm{tr},H} \equiv 0$, where diffusive ceilings do not apply), $\bar{\mathcal{A}}_{\mathrm{3D}} = 0.5644 \pm 0.0005$ obeys the exponential void-safe ceiling $1 - e^{-1.2} \le 0.6989 < 0.7500$ while $1 - \bar R_{\mathrm{3D}} = 0.6846 \ge 0.2987$.
+
+Figure~\ref{fig:fig2}(a) and Table~\ref{tab:suite2} display the sharpened semi-infinite Bond-albedo sandwich~\eqref{eq:thm2-semiinf}. For homogeneous isotropic atmospheres, the proven lower and upper bounds pinch the $S_{192}$ Chandrasekhar reference absorptance $1 - A_{\mathrm{1D}}$ to $1.64\%$ relative width at $\omega_0 = 0.99$ ($0.42\%$ relative in $A_{\mathrm{1D}}$) and $0.48\%$ at $\omega_0 = 0.999$ ($0.036\%$ in $A_{\mathrm{1D}}$). For three-dimensional clumpy atmospheres ($\sigma_{\ln} = 0.6$, $L = 80$, zero observed leaked packets out of $5\times 10^5$, both isotropic and forward-scattering $g_1 = 0.70$), every GPU Monte Carlo Bond albedo lies cleanly inside its spatially heterogeneous layer-uniform sandwich (with two representative cases verified against $L = 160$ in Appendix~\ref{app:specs}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_bond_albedo_planets.pdf}
+  \caption{\textbf{(a)}~Theorem~\ref{thm:noncons}(3) semi-infinite planetary Bond-albedo sandwich~\eqref{eq:thm2-semiinf} vs.\ single-scattering co-albedo $1 - \omega_0$ for isotropic scattering ($g_1 = 0$), bracketing one-dimensional $S_{192}$ Chandrasekhar reference albedos (black circles) to $0.42\%$ in $A_{\mathrm{1D}}$ at $\omega_0 = 0.99$ and $0.036\%$ at $\omega_0 = 0.999$, together with the three isotropic three-dimensional clumpy GPU Monte Carlo atmospheres ($\sigma_{\ln} = 0.6$, $L=80$, green squares) and their corresponding heterogeneous layer-uniform Theorem~\ref{thm:noncons}(3) brackets (green vertical bars; the forward-scattering $g_1 = 0.70$ clumpy case is tabulated in Table~\ref{tab:suite2}). \textbf{(b)}~Isotropic-slab reference cloud transport optical depth floors (Theorem~\ref{thm:slab-3d}(1) / Theorem~\ref{thm:nongray}(2)) and homogeneous-isotropic reference $\omega_0^{\mathrm{ref}}$ floors (Theorem~\ref{thm:noncons}(3), outward-rounded downward) under the conditional hemispherical-slab approximation to published planetary and exoplanet Bond albedos (blue circles: direct Cassini/spacecraft Bond-albedo determinations; orange diamonds: literature synthesis / CERES flux-ratio / assumed-$A_B$ estimates; shaded region forbidden for three-dimensional slabs under isotropic hemispherical illumination).}
+  \label{fig:fig2}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Suite~2b verification of the sharpened semi-infinite Bond-albedo sandwich~\eqref{eq:thm2-semiinf} (Theorem~\ref{thm:noncons}(3)). Clumpy GPU MC runs use periodic vertical tiling ($z_{\mathrm{period}}=1$) to depth $L=80$ ($0$ observed leaked packets out of $5\times 10^5$; two representative cases verified against $L=160$ in Appendix~\ref{app:specs}). Bounds are outward-rounded.}
+  \label{tab:suite2}
+  \footnotesize\setlength{\tabcolsep}{4.0pt}
+  \begin{tabular}{lccc}
+    \toprule
+    Semi-Infinite Atmosphere & $\mathrm{LB}_{\mathrm{primal}}$ & $A_{\mathrm{3D}}$ ($S_{192}$ ref. / GPU MC) & $\mathrm{UB}_{\mathrm{dual}}^{\mathrm{sharp}}$ \\
+    \midrule
+    Uniform, $\omega_0 = 0.800$, $g_1 = 0$ & $0.3189$ & $0.3419$ ($S_{192}$) & $0.3771$ \\
+    Uniform, $\omega_0 = 0.950$, $g_1 = 0$ & $0.5895$ & $0.5967$ ($S_{192}$) & $0.6059$ \\
+    Uniform, $\omega_0 = 0.990$, $g_1 = 0$ & $0.7929$ & $0.7946$ ($S_{192}$) & $0.7964$ \\
+    Uniform, $\omega_0 = 0.999$, $g_1 = 0$ & $0.9295$ & $0.9297$ ($S_{192}$) & $0.9299$ \\
+    3D Clumpy ($\sigma_{\ln}{=}0.6, L{=}80$), $\omega_0{=}0.800, g_1{=}0$ & $0.1170$ & $0.3327 \pm 0.0007$ & $0.5368$ \\
+    3D Clumpy ($\sigma_{\ln}{=}0.6, L{=}80$), $\omega_0{=}0.950, g_1{=}0$ & $0.4334$ & $0.5867 \pm 0.0007$ & $0.7211$ \\
+    3D Clumpy ($\sigma_{\ln}{=}0.6, L{=}80$), $\omega_0{=}0.990, g_1{=}0$ & $0.6996$ & $0.7892 \pm 0.0006$ & $0.8615$ \\
+    3D Clumpy ($\sigma_{\ln}{=}0.6, L{=}80$), $\omega_0{=}0.950, g_1{=}0.70$ & $0.1884$ & $0.3942 \pm 0.0007$ & $0.5729$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Spherical Shells, Non-Gray Media, Curved Spacetime, and Negative Control (Suites 3--6)}
+\label{sec:suites3456}
+
+Figures~\ref{fig:fig3} and~\ref{fig:fig4} and Table~\ref{tab:suites36} summarize Suites~3 through~6:
+\begin{itemize}
+  \item \textbf{Suite~3 (Theorem~\ref{thm:spherical}, $8$ spherical shells):} Smooth and clumpy $r^{-2}$ stellar/AGN winds ($R_{\mathrm{out}}/R_{\mathrm{in}} \in \{1.2, 2, 5, 20\}$, including $40\%$ vacuum voids), $r^{-7}$ supernova/kilonova ejecta, and uniform clumpy shells all satisfy both the impact-parameter-conserved dual floor~\eqref{eq:thm3-dual} and the radial primal ceiling~\eqref{eq:thm3-primal} with $0$ unfinished packets. Defining the spherical diffusion-resistance effective opacity ratio $\kappa_{\mathrm{eff}}^{\mathrm{shell}}/\bar\kappa := R_{\mathrm{eff}}/R_{\mathrm{homog}}$ from $T_{\mathrm{3D}}^{\mathrm{shell}} = 4/[2 + 2(R_{\mathrm{in}}/R_{\mathrm{out}})^2 + R_{\mathrm{eff}}]$ (distinct from the planar-slab $\kappa_{\mathrm{eff}}$ in Theorem~\ref{thm:spherical}(3)), smooth $r^{-2}$ baselines give $\kappa_{\mathrm{eff}}^{\mathrm{shell}}/\bar\kappa = 1.055$ ($1.2\times$ shell) and $1.272$ ($5\times$ shell), whereas three-dimensional clumping lowers this ratio to $1.001$ in the matched $5\times$ clumpy $r^{-2}$ shell ($T = 0.6891 \pm 0.0005$), $0.574$ in the extended $20\times$ clumpy $r^{-2}$ wind ($T = 0.4972 \pm 0.0005$), and $0.579$ in $r^{-7}$ clumpy ejecta ($T = 0.4651 \pm 0.0005$).
+  \item \textbf{Suite~4 (Theorem~\ref{thm:nongray}, $4$ non-gray three-dimensional slabs):} Two-band picket-fence ($10\times$ and $50\times$ opacity contrast) and four-band line-blanketed clumpy media (including staggered voids, all with $0$ unfinished packets across every band up to $\bar\tau_3 = 51.28$) obey the full chain $L(\tau_P) \le \mathrm{LB}_{\mathrm{spec}} \le T_{\mathrm{bol}} \le \mathrm{UB}_{\mathrm{spec}} \le 4/(3\tau_{R,H}+4)$, with the tightened Theorem~\ref{thm:nongray}(2) Rosseland ceiling yielding strictly sub-unity bounds $0.8464$, $0.9222$, and $0.8962$ across the three non-void cases. On the four-band staggered-void case ($\tau_{R,H} = 0$ exact), $T_{\mathrm{bol}} = 0.4399 \pm 0.0003$ lies cleanly inside $[0.4178, 0.7797]$, where $0.7797$ is the certified continuum $H^1(\Omega)$ bolometric upper bound (compared to the non-certified $16^3$ FV Robin estimate $0.5389$).
+  \item \textbf{Suite~5 (Theorem~\ref{thm:gr-rt}, $12$ Schwarzschild curved-spacetime shells):} Across $R_{\mathrm{in}}/M \in \{2.1, 2.4, 3.0, 4.0, 6.0\}$ (all with $0$ unfinished packets), vacuum ray tracing reproduces Synge's exact Lambertian flux-weighted photon-sphere escape cone within $1.4\sigma$ ($0.2907 \pm 0.0006$ vs.\ $0.29155$ at $2.1M$; $0.7805 \pm 0.0006$ vs.\ $0.78125$ at $2.4M$; $1.0000$ at $3.0M$), and every smooth and clumpy scattering shell passes all three bounds~\eqref{eq:thm5-dual}, \eqref{eq:thm5-primal}, and~\eqref{eq:thm5-fvac-ub}. In particular, Theorem~\ref{thm:gr-rt}(4)'s universal phase-space bottleneck ceiling $T_{\mathrm{GR}} \le f_{\mathrm{vac}}$ pinches the vacuum cases to exact equality and tightens the upper ceiling inside $3M$ to $\min(f_{\mathrm{vac}}, \mathrm{UB}_{\mathrm{GR}}^{\mathrm{diff}})$ (where $\mathrm{UB}_{\mathrm{GR}}^{\mathrm{diff}}$ crosses below $f_{\mathrm{vac}} = 0.78125$ for smooth $r^{-2}$ shells at $\chi_0 M \approx 0.333$): across the low-opacity smooth sweep at $R_{\mathrm{in}} = 2.4M$ ($\chi_0 M \in \{0.02, 0.05, 0.10, 0.30\}$), $T_{\mathrm{GR}}$ decreases monotonically below $f_{\mathrm{vac}}$ ($0.7590, 0.7316, 0.6867, 0.5495$), and the $40\%$-void clumpy shell at $\chi_0 M = 0.80$ gives $T_{\mathrm{GR}} = 0.3794 \pm 0.0007 \le 0.78125$.
+  \item \textbf{Suite~6 (Oblique-beam negative control):} To confirm that the isotropic universal floor $L(\bar\tau)$ in Lemma~\ref{lem:void-safe-pd} and Theorem~\ref{thm:slab-3d} does not bound monodirectional collimated transmittance, we illuminated a narrow vertical cloud wall ($\bar\tau = 1$) and a lower cloud bank ($\bar\tau = 5$) with an oblique beam at zenith angle $\theta_0 = 75^\circ$. On the narrow wall, both the three-dimensional beam transmittance ($T_{\mathrm{3D}}^{\mathrm{beam}} = 0.3981 \pm 0.0005$) and the one-dimensional homogeneous beam transmittance ($T_{\mathrm{1D}}^{\mathrm{beam}} = 0.3849 \pm 0.0005$) fall well below the isotropic floor $L(1) = 0.5493$ (by $27.5\%$ in 3D), whereas on the exact same three-dimensional cloud illuminated isotropically over the hemisphere, $T_{\mathrm{3D}}^{\mathrm{iso}} = 0.6548 \pm 0.0005 \ge 0.5493$. On the optically thicker lower cloud bank ($\bar\tau = 5$), three-dimensional channeling lifts $T_{\mathrm{3D}}^{\mathrm{beam}} = 0.2136 \pm 0.0004$ above both $T_{\mathrm{1D}}^{\mathrm{beam}} = 0.1407 \pm 0.0003$ and $L(5) = 0.2059$, while $T_{\mathrm{3D}}^{\mathrm{iso}} = 0.4382 \pm 0.0005 \ge 0.2059$. In both geometries, integrated three-dimensional beam transmittance exceeds the homogeneous one-dimensional slab reference ($T_{\mathrm{3D}}^{\mathrm{beam}} > T_{\mathrm{1D}}^{\mathrm{beam}}$, so integrated 3D reflectance is lower than the homogeneous 1D slab), whereas relative to an independent-column (ICA) reference capped by the horizontal cloud-covered fraction ($0.25$ for the narrow wall and $0.50$ for the lower bank over a dark lower boundary), both geometries exhibit substantial integrated reflection enhancement ($R_{\mathrm{3D}}^{\mathrm{beam}} = 0.6019 > 0.25$ and $0.7864 > 0.50$); domain-integrated flux observables do not diagnose spatially or directionally resolved cloud-side brightening (cf.\ V\'arnai and Marshak~\cite{VarnaiMarshak2002} and Open Question~3).
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_spherical_nongray.pdf}
+  \caption{\textbf{(a)}~Suite~3 verification of Theorem~\ref{thm:spherical} across eight three-dimensional smooth and clumpy spherical winds, supernova/kilonova $r^{-7}$ ejecta, and uniform shells ($10^6$ photons per case, $0$ unfinished): every Monte Carlo escape fraction (green circles) sits strictly between the $b$-conserved dual floor (red upward triangles) and radial primal ceiling (blue downward triangles). \textbf{(b)}~Suite~4 verification of Theorem~\ref{thm:nongray} on multi-band picket-fence and line-blanketed three-dimensional slabs, showing the strict hierarchy $L(\tau_P) \le \mathrm{LB}_{\mathrm{spec}} \le T_{\mathrm{bol}} \le \mathrm{UB}_{\mathrm{spec}}$, with the certified continuum $H^1(\Omega)$ upper bound ($0.7797$) separated from the non-certified $16^3$ finite-volume Robin estimate (open purple diamond, $0.5389$) on the four-band staggered-void slab.}
+  \label{fig:fig3}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_schwarzschild_gr_control.pdf}
+  \caption{\textbf{(a)}~Suite~5 verification of Theorem~\ref{thm:gr-rt} inside the Schwarzschild photon sphere ($R_{\mathrm{in}} = 2.4M < 3M$, $R_{\mathrm{out}} = 15M$, $5 \times 10^5$ null-geodesic packets per case, $0$ unfinished): numerical agreement with Synge's vacuum cone $f_{\mathrm{vac}}(2.4M) = 0.78125$ within $1.4\sigma$ at $\chi_0 = 0$, strict bracketing by curved-spacetime dual (Theorem~\ref{thm:gr-rt}(2)) and primal diffusion (Theorem~\ref{thm:gr-rt}(3)) bounds for both smooth $r^{-2}$ shells (solid circles/filled blue triangles) and the clumpy void shell at $\chi_0 M = 0.80$ (green square/open blue triangle, $\chi_H = 0$), together with the Theorem~\ref{thm:gr-rt}(4) phase-space bottleneck ceiling $T_{\mathrm{GR}} \le f_{\mathrm{vac}}$ (dotted horizontal line). \textbf{(b)}~Suite~6 negative control: an oblique collimated beam ($\theta_0 = 75^\circ$) on a narrow vertical cloud wall ($\bar\tau = 1$) falls $27.5\%$ below $L(\bar\tau)$, while isotropic hemispherical illumination of the exact same cloud obeys Theorem~\ref{thm:slab-3d}.}
+  \label{fig:fig4}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Representative verification results for Suites~3--6 (Theorems~\ref{thm:spherical}--\ref{thm:gr-rt} and the oblique-beam negative control; $0$ unfinished photons in every case). In Suite~4 ``4-band void'', ``Proven UB'' reports the certified continuum $H^1(\Omega)$ bolometric upper bound; in Suite~5, ``Proven UB'' reports the combined ceiling $\min(f_{\mathrm{vac}}, \mathrm{UB}_{\mathrm{GR}}^{\mathrm{diff}})$ from Theorem~\ref{thm:gr-rt}(3)--(4). All proven bounds are outward-rounded.}
+  \label{tab:suites36}
+  \scriptsize\setlength{\tabcolsep}{4.0pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    Suite / Configuration & Proven LB & Direct GPU MC & Proven UB & Bounds hold \\
+    \midrule
+    S3: $r^{-2}$ wind, $5\times$ smooth ($\tau_r=3$) & $0.3638$ & $0.5871 \pm 0.0005$ & $0.6897$ & yes \\
+    S3: $r^{-2}$ wind, $5\times$ clumpy ($\tau_r=3$) & $0.3638$ & $0.6891 \pm 0.0005$ & $1.0000$ & yes \\
+    S3: $r^{-2}$ wind, $20\times$ clumpy ($\tau_r=10$) & $0.1494$ & $0.4972 \pm 0.0005$ & $1.0000$ & yes \\
+    S3: $r^{-7}$ ejecta, $5\times$ clumpy ($\tau_r=5$) & $0.2306$ & $0.4651 \pm 0.0005$ & $1.0000$ & yes \\
+    S4: 2-band $50\times$ ($\tau_P=10$; $L(\tau_P)=0.1160$) & $0.4050$ & $0.4810 \pm 0.0004$ & $0.6379$ & yes \\
+    S4: 4-band line ($\tau_P=8$; $L(\tau_P)=0.1405$) & $0.4178$ & $0.5179 \pm 0.0003$ & $0.7327$ & yes \\
+    S4: 4-band void ($\tau_P=8$; $L(\tau_P)=0.1405$) & $0.4178$ & $0.4399 \pm 0.0003$ & $0.7797^\dagger$ & yes \\
+    S5: Schwarzschild $R_{\mathrm{in}}=2.1M$, vacuum & $0.2915$ & $0.2907 \pm 0.0006$ & $0.2916$ & yes (within $1.4\sigma$) \\
+    S5: Schwarzschild $R_{\mathrm{in}}=2.4M$, vacuum & $0.7812$ & $0.7805 \pm 0.0006$ & $0.7813$ & yes (within $1.4\sigma$) \\
+    S5: Schwarzschild $R_{\mathrm{in}}=2.4M$, $\chi_0 M=0.30$ smooth & $0.4789$ & $0.5495 \pm 0.0007$ & $0.7813$ & yes \\
+    S5: Schwarzschild $R_{\mathrm{in}}=2.4M$, $\chi_0 M=0.80$ clumpy & $0.2946$ & $0.3794 \pm 0.0007$ & $0.7813$ & yes \\
+    S5: Schwarzschild $R_{\mathrm{in}}=3.0M$, vacuum & $1.0000$ & $1.0000 \pm 0.0000$ & $1.0000$ & yes \\
+    S6: Oblique $75^\circ$ wall ($\bar\tau=1$) [neg.\ ctrl.] & ($L=0.5493$) & $0.3981 \pm 0.0005$ & --- & no (below $L$) \\
+    S6: Same wall, isotropic hemisphere ($\bar\tau=1$) & $0.5493$ & $0.6548 \pm 0.0005$ & --- & yes \\
+    \bottomrule
+  \end{tabular}
+  \\[2pt]
+  {\footnotesize $^\dagger$Certified continuum $H^1(\Omega)$ bolometric upper bound ($\le 0.779634$); non-certified $16^3$ FV Robin estimate is $0.5389$.}
+\end{table}
+
+\section{Astrophysical and Planetary Observational Benchmarks}
+\label{sec:obs}
+
+Because Theorems~\ref{thm:slab-3d}--\ref{thm:gr-rt} hold independently of the unresolved three-dimensional cloud, clump, or void geometry within their stated boundary conditions, inverting them against published measurements yields conditional benchmark constraints on interior optical depths, single-scattering albedos, wind porosity, and relativistic compactness. Table~\ref{tab:obs} compiles $12$ published peer-reviewed observational and radiative-transfer benchmark systems across planetary atmospheres, exoplanets, porous massive-star winds, ultraluminous X-ray sources, dusty starburst shells, and heavy neutron stars, tagging each comparison explicitly as an \texttt{estimate} (when local hemispherical-slab averaging, planar porosity, geometric-to-Bond conversion, surface reflection, or a static Schwarzschild exterior approximation enters) or a \texttt{scale} (regime diagnosis / benchmark).
+
+\begin{table}[t]
+  \centering
+  \caption{Illustrative conditional benchmark inferences from Theorems~\ref{thm:slab-3d}--\ref{thm:gr-rt} applied to $12$ published peer-reviewed observational and radiative-transfer benchmark systems. All planetary lower bounds are evaluated at the central published $A_B$ (or illustrative assumed reference $A_B = 0.70$ for LTT~9779b) and outward-rounded downward; $\tau_{P,\mathrm{tr}}$ denotes the bolometric common-weight transport optical depth (Theorem~\ref{thm:nongray}(2)) and $\omega_0^{\mathrm{ref}}$ denotes the homogeneous-isotropic semi-infinite Theorem~\ref{thm:noncons}(3) gray-equivalent reference floor (not a Jensen-derived spectral-mean bound).}
+  \label{tab:obs}
+  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.275\textwidth}lc>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+    \toprule
+    System & Published Observable (Source) & Type & Theorem & Conditional Bound / Inference \\
+    \midrule
+    Venus & $A_B = 0.76 \pm 0.01$~\cite{Limaye2018Venus} (model $0.761$--$0.764$~\cite{Haus2016Venus}) & \texttt{estimate} & 4(2), 2(3) & $\tau_{P,\mathrm{tr}} \ge 4.055$, $\omega_0^{\mathrm{ref}} \ge 0.985$ \\
+    Jupiter & $A_B = 0.503 \pm 0.012$~\cite{Li2018Jupiter} & \texttt{estimate} & 4(2), 2(3) & $\tau_{P,\mathrm{tr}} \ge 1.182$, $\omega_0^{\mathrm{ref}} \ge 0.903$ \\
+    Saturn & $A_B = 0.41 \pm 0.02$~\cite{Wang2024Saturn} & \texttt{estimate} & 4(2), 2(3) & $\tau_{P,\mathrm{tr}} \ge 0.759$, $\omega_0^{\mathrm{ref}} \ge 0.834$ \\
+    Earth (CERES) & $A_B = 99.1/340.0 = 0.2915$~\cite{Loeb2018CERES} & \texttt{estimate} & 4(2), 2(3) & $\tau_{P,\mathrm{tr}} \ge 0.381$, $\omega_0^{\mathrm{ref}} \ge 0.671$ \\
+    Titan & $A_B = 0.265 \pm 0.03$~\cite{Li2011Titan} & \texttt{estimate} & 4(2), 2(3) & $\tau_{P,\mathrm{tr}} \ge 0.314$, $\omega_0^{\mathrm{ref}} \ge 0.614$ \\
+    LTT~9779b & $A_g = 0.80^{+0.10}_{-0.17}$~\cite{Hoyer2023LTT9779b} & \texttt{estimate} & 4(2), 2(3) & $A_B=0.70$: $\tau_{P,\mathrm{tr}} \ge 2.944$, $\omega_0^{\mathrm{ref}} \ge 0.975$ \\
+    HD~189733b & $A_g = 0.076 \pm 0.016$~\cite{Krenn2023HD189733b} & \texttt{scale} & 2(1) & Dark $A_g$; if abs.-dom., Thm.~\ref{thm:noncons}(1) bounds $\bar{\mathcal{A}}$ \\
+    WASP-12b & $A_g < 0.064$ ($97.5\%$ conf.)~\cite{Bell2017WASP12b} & \texttt{scale} & 2(1) & Dark $A_g$ limit; if abs.-dom., Thm.~\ref{thm:noncons}(1) applies \\
+    $\eta$ Carinae & $L/L_{\mathrm{Edd}} \approx 5$~\cite[Sec.~2]{Shaviv2000} & \texttt{estimate} & 3(3) & Conditional slab proxy: $\tau_{\mathrm{tr}}^{\mathrm{eff}}/\bar\tau_{\mathrm{tr}} \le 0.20$ \\
+    M82~X-2 (ULX) & $L_X \approx 1.8 \times 10^{40}\,\mathrm{erg\,s^{-1}}$~\cite{Bachetti2014M82X2} & \texttt{scale} & 3(3) & Conditional slab proxy: $\tau_{\mathrm{tr}}^{\mathrm{eff}}/\bar\tau_{\mathrm{tr}} \le 0.01$ \\
+    Starburst Dust & $f_f = 0.15$, $100:1$ clump params.~\cite{WittGordon2000} & \texttt{scale} & 3(1) & Surrogate iso.-inner shell (not vol.-star cavity) \\
+    PSR~J0740+6620 & $2.08\,M_\odot$, $13.7\,\mathrm{km}$ ($4.46M$)~\cite{Miller2021NICER} & \texttt{estimate} & 5 & Static Schw.\ check: $b_{\mathrm{esc}}=6.01M$, $f_{\mathrm{vac}}=1$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Planetary and exoplanet cloud-depth and albedo benchmarks.}
+For a three-dimensional clumpy, void-containing planar slab over a dark lower boundary under isotropic hemispherical illumination and coherent monochromatic scattering, inverting Theorem~\ref{thm:nongray}(2) (Theorem~\ref{thm:slab-3d}(1) in the gray limit) yields a lower floor on the common-weight bolometric transport optical depth $\tau_{P,\mathrm{tr}} \ge \max\!\big(0, \frac{4}{3(1 - A_{\mathrm{bol}})} - \frac{3}{2}\big)$ regardless of cloud patchiness or phase function. While integrating collimated stellar flux over a thin spherical dayside ($H \ll R_p$) weights local incidence cosines by $2\mu_0\,d\mu_0$, exact equivalence with isotropic hemispherical illumination of a fixed periodic slab further requires horizontal statistical isotropy and decoupling of the full three-dimensional cloud, phase-function, and absorption structure from the local stellar direction on scales $\ll R_p$ (as well as negligible surface reflection and limb curvature); accordingly, all planetary inversions in Table~\ref{tab:obs} are tagged \texttt{estimate} as conditional hemispherical-slab benchmarks. Applied to Venus's literature-synthesis bolometric Bond albedo $A_B = 0.76 \pm 0.01$ (as reviewed in~\cite{Limaye2018Venus} from Moroz et al.'s synthesis, consistent with Haus et al.'s~\cite{Haus2016Venus} radiative-balance model range $0.761$--$0.764$), this benchmark gives $\tau_{P,\mathrm{tr}} \ge 4.055$ at the central value ($3.833$ at the $-1\sigma$ edge $A_B = 0.75$); Cassini's Bond albedos for Jupiter ($0.503 \pm 0.012$~\cite{Li2018Jupiter}) and Saturn ($0.41 \pm 0.02$~\cite{Wang2024Saturn}; cf.~\cite{Li2010Saturn}) yield $\tau_{P,\mathrm{tr}} \ge 1.182$ and $0.759$, respectively, while Titan's bolometric Bond albedo ($0.265 \pm 0.03$, adopted in~\cite{Li2011Titan} from earlier Earth-based and Pioneer-era measurements alongside Cassini emitted-power observations) gives $\tau_{P,\mathrm{tr}} \ge 0.314$ (Figure~\ref{fig:fig2}(b)), and Earth's CERES EBAF Ed4.0 constrained TOA shortwave ratio ($99.1/340.0 = 0.2915$~\cite[Table~5]{Loeb2018CERES}) gives $\tau_{P,\mathrm{tr}} \ge 0.381$ and $\omega_0^{\mathrm{ref}} \ge 0.671$ (additionally including surface reflection). For LTT~9779b ($A_g = 0.80^{+0.10}_{-0.17}$~\cite{Hoyer2023LTT9779b}), an illustrative assumed Bond albedo $A_B = 0.70$ yields the hemispherical-slab floor $\tau_{P,\mathrm{tr}} \ge 2.944$, whereas Theorem~\ref{thm:noncons}(3) gives $3\frac{\bar\chi_{\mathrm{tr}}}{\chi_{a,H}} + \frac{12}{5}\frac{\bar\chi_{\mathrm{tr}}}{\chi_{2,H}} \ge 122.84$: in a homogeneous-isotropic semi-infinite atmosphere this corresponds to $\omega_0^{\mathrm{ref}} \ge 0.975$ ($1 - \omega_0^{\mathrm{ref}} \le 0.025$), whereas for an arbitrary clumpy semi-infinite atmosphere (using $\chi_{2,H} \ge \chi_{a,H}$) it enforces the strictly weaker necessary condition $\chi_{a,H}/\bar\chi_{\mathrm{tr}} \le 0.0440$. Conversely, low optical geometric albedos such as HD~189733b~\cite{Krenn2023HD189733b} and WASP-12b~\cite{Bell2017WASP12b} are consistent with dark optical daysides (note that low $A_g$ does not by itself prove absorption dominance, since transmission or directional scattering can also lower $A_g$); when modeled as absorption-dominated slabs of known $\bar\tau_a$, Theorem~\ref{thm:noncons}(1) bounds their absorptance and isothermal thermal emission via $1 - e^{-2\bar\tau_a}$.
+
+\paragraph{Porous-opacity proxies, clumpy dust benchmarks, and compact objects.}
+Within the idealized conservative planar-slab flux-transmission opacity proxy $\kappa_{\mathrm{eff}} := \frac{4(1 - T_{\mathrm{3D}})}{3\Sigma T_{\mathrm{3D}}}$ (Theorem~\ref{thm:spherical}(3)), identifying an effective super-Eddington flux ratio as $L/L_{\mathrm{Edd}} := \bar\kappa_{\mathrm{tr}}/\kappa_{\mathrm{eff}}$ implies the conditional resistance ratio $\tau_{\mathrm{tr}}^{\mathrm{eff}}/\bar\tau_{\mathrm{tr}} \le L_{\mathrm{Edd}}/L$ (without asserting equivalence to the dynamical force-weighted opacity of moving, internally luminous outflows or excluding arbitrary geometrical reductions). Under this proxy, $\eta$~Carinae's Great Eruption ($L/L_{\mathrm{Edd}} \approx 5$~\cite[Sec.~2]{Shaviv2000}; cf.~\cite{Owocki2004}, \texttt{estimate}) corresponds to $\tau_{\mathrm{tr}}^{\mathrm{eff}}/\bar\tau_{\mathrm{tr}} \le 0.20$, and M82~X-2 ($L_X \approx 1.8 \times 10^{40}\,\mathrm{erg\,s^{-1}} \approx 100\,L_{\mathrm{Edd}}$~\cite{Bachetti2014M82X2}, \texttt{scale}) corresponds conditionally to $\tau_{\mathrm{tr}}^{\mathrm{eff}}/\bar\tau_{\mathrm{tr}} \le 0.01$ (consistent with literature invoking magnetic opacity suppression and beaming alongside clumping). For clumpy starburst dust parameters motivated by Witt and Gordon~\cite{WittGordon2000} ($f_f = 0.15$, $100:1$ density contrast; \texttt{scale}), we emphasize that their published \texttt{SHELL} configuration places stars volumetrically inside a transparent central cavity ($r < 0.3R$), which produces limb-darkened inner-boundary illumination ($I_{\mathrm{in}}(\mu) \propto \mu$) and permits returning rays to cross the cavity; consequently Theorem~\ref{thm:spherical}(1) does not directly bound their distributed-source model, but instead applies to an idealized surrogate shell with uniform isotropic inner-boundary emission and an absorbing/opaque inner core (lower-bounding the non-returned fraction $1 - A_{\mathrm{3D}}^{\mathrm{shell}} = T_{\mathrm{3D}}^{\mathrm{shell}} + \mathcal{A}_{\mathrm{3D}}^{\mathrm{shell}}$, or conservative escape $T_{\mathrm{3D}}^{\mathrm{shell}}$ when $\omega_0 \equiv 1$). Finally, applying Theorem~\ref{thm:gr-rt} as a static Schwarzschild exterior-metric geometric benchmark at the NICER central mass and radius of PSR~J0740+6620 ($M = 2.08 \pm 0.07\,M_\odot$, $R = 13.7^{+2.6}_{-1.5}\,\mathrm{km}$~\cite{Miller2021NICER}, $R/M = 4.46 > 3$, neglecting rotation, oblateness, and atmospheric anisotropy) yields $N(R) = 0.743$, $b_{\mathrm{esc}} = b_{\mathrm{in}} = 6.01\,M$, and $f_{\mathrm{vac}} = 1$, contrasting with inner black-hole corona emission inside $3M$ where Theorem~\ref{thm:gr-rt}(4) universally caps passive escape at $T_{\mathrm{GR}} \le f_{\mathrm{vac}} < 1$.
+
+
+\section{Discussion and Open Questions}
+\label{sec:discussion}
+
+The five theorems proved here show that, under isotropic hemispherical (or isotropic inner-boundary) illumination, coherent local scattering, admissible $W^2$ solutions, and static spherically symmetric $C^2$ metrics in the relativistic case, the steady three-dimensional linear Boltzmann radiative transfer equation admits exact, model-independent analytical transport inequalities across all optical depths, anisotropic phase functions, absorption, spherical curvature, frequency dependence, and gravitational bending. Two structural insights unify the characteristic-invariant lower bounds. First, the classical vacuum-void singularity of odd-parity variational transport disappears completely once dual trial fields are constrained to lie in the kernel of the streaming operator ($\hat{\boldsymbol{\Omega}}\cdot\nabla\tilde\phi \equiv 0$ in flat space, or $\mathcal{L}_{\mathrm{geo}}\tilde\phi \equiv 0$ along null geodesics), because no collision-operator inversion is ever performed on voids (while the complementary diffusive upper ceilings in Theorems~\ref{thm:noncons}(2)--(3) instead employ spatially varying trial fields and require strictly positive harmonic mean opacities). Second, this characteristic-invariance principle converts ray invariants---the direction cosine $\mu$ in slabs, the straight-line impact parameter $b = |\mathbf{x}\times\hat{\boldsymbol{\Omega}}|$ in spherical shells, and the relativistic impact parameter $b_{\mathrm{GR}} = r\sin\theta_{\mathrm{loc}}/N(r)$ in static curved spacetimes---directly into sharp analytical inequalities that match both thin- and thick-slab limits of the one-dimensional homogeneous reference (as well as thin spherical shells) and pinch vacuum escape to exact equality with Synge's cone when paired with Theorem~\ref{thm:gr-rt}(4)'s universal photon-sphere phase-space ceiling $T_{\mathrm{GR}} \le f_{\mathrm{vac}}$.
+
+Several sharp mathematical and astrophysical questions remain open:
+
+\medskip
+\noindent\textbf{Open Question 1 (Sharpness of 1D Homogeneous Transmittance as a 3D Lower Bound).}
+For an isotropic conservatively scattering periodic three-dimensional slab under isotropic hemispherical illumination, Theorem~\ref{thm:slab-3d} proves $T_{\mathrm{3D}}[\chi] \ge L(\bar\tau)$, which numerically lies within $1.0\%$ relative ($0.982\%$ near $\bar\tau \approx 2.50$; $< 0.42$ percentage points absolute near $\bar\tau \approx 1.24$) of the one-dimensional homogeneous Chandrasekhar transmittance $T_{\mathrm{1D}}(\bar\tau)$ across $\bar\tau \in [0.01, 100]$ (and matches both asymptotic limits $\bar\tau \to 0, \infty$ of the homogeneous reference). Does the slightly stronger inequality $T_{\mathrm{3D}}[\chi] \ge T_{\mathrm{1D}}(\bar\tau)$ hold for every bounded measurable $\chi(\mathbf{x}) \ge 0$, or does there exist a three-dimensional clumpy extinction field achieving $L(\bar\tau) \le T_{\mathrm{3D}}[\chi] < T_{\mathrm{1D}}(\bar\tau)$ inside that $<1\%$ gap?
+
+\medskip
+\noindent\textbf{Open Question 2 (Geometric Capacity and Chord-Length Upper Ceilings with Non-Percolating Voids).}
+For a conservative slab containing finite-energy non-percolating vacuum voids ($\mathcal{U}(\chi_{\mathrm{tr}}) \neq \emptyset$, so $\tau_{\mathrm{tr}}^{\mathrm{eff}} > 0$), Theorem~\ref{thm:slab-3d}(3) provides the diffusion-conductance upper ceiling $T_{\mathrm{3D}} \le 4/(3\tau_{\mathrm{tr}}^{\mathrm{eff}} + 4)$. Can an analogous closed-form primal upper ceiling be expressed directly in terms of $H^1$-capacity or two-point geometric invariants (such as the void chord-length distribution or percolation tortuosity) without solving an auxiliary three-dimensional elliptic boundary-value problem?
+
+\medskip
+\noindent\textbf{Open Question 3 (Exact Collimated-Beam Angular-Weighted Inequalities).}
+Under monodirectional collimated illumination at oblique zenith angle $\theta_0$, although elementary uncollided bounds $T_{\mathrm{3D}}^{\mathrm{beam}}(\theta_0) \ge e^{-\bar\tau/\cos\theta_0}$ hold by horizontal averaging and Jensen's inequality, the multiple-scattering floor $L(\bar\tau)$ can fail (Suite~6), and three-dimensional cloud-side radiative effects under oblique illumination alter reflectance and apparent optical-thickness retrievals~\cite{VarnaiMarshak2002}. What is the sharpest angular-moment condition on the incident beam distribution $I_{\mathrm{inc}}(\hat{\boldsymbol{\Omega}})$ (between monodirectional $\delta(\hat{\boldsymbol{\Omega}} - \hat{\boldsymbol{\Omega}}_0)$ and isotropic hemispherical $I_{\mathrm{inc}} \equiv 1$) that guarantees a universal void-safe three-dimensional multiple-scattering lower bound of the same form or $O(\bar\tau^{-1})$ diffusion strength as $L(\bar\tau)$?
+
+\medskip
+\noindent\textbf{Open Question 4 (Stationary Axisymmetric Kerr Spacetimes and Relativistic Bulk Flows).}
+\label{oq:kerr}
+Theorem~\ref{thm:gr-rt} uses conservation of $E_\infty$ and $b_{\mathrm{GR}}$ along null geodesics in static spherical spacetimes. In a rotating Kerr black-hole spacetime, null geodesics still admit three exact constants of motion (energy $E$, axial angular momentum $L_z$, and Carter constant $Q$), but frame dragging breaks $\hat{\boldsymbol{\Omega}} \mapsto -\hat{\boldsymbol{\Omega}}$ parity symmetry in the Killing frame. Can a modified time-reversal-plus-azimuthal-reflection parity decomposition ($\phi_{\mathrm{az}} \mapsto -\phi_{\mathrm{az}}$)---compatible with spatially varying non-axisymmetric opacities---yield an exact void-safe primal--dual escape law for three-dimensional clumpy coronas around spinning Kerr black holes?
+
+\medskip
+\noindent\textbf{Open Question 5 (Inelastic Frequency Redistribution and Coupled Radiation Hydrodynamics).}
+Theorems~\ref{thm:noncons}(1) and~\ref{thm:nongray} treat coherent monochromatic transport and isothermal LTE Kirchhoff emission. Can the primal--dual framework be extended to partial frequency redistribution (e.g., Lyman-$\alpha$ resonance scattering in clumpy galaxies or Comptonization in hot compact-object coronas) using detailed-balance symmetrization of the frequency redistribution kernel in an appropriately weighted Hilbert space?
+
+\appendix
+
+\section{Numerical Specifications, Certified Continuum Enclosures, and Convergence Tests}
+\label{app:specs}
+
+This appendix provides the complete, self-contained specification required to reproduce every numerical configuration, analytical bound, certified continuum $H^1(\Omega)$ enclosure, and convergence test reported in Section~\ref{sec:numerics} and Figures~\ref{fig:fig1}--\ref{fig:fig4}.
+
+\subsection{Master Seed, Monte Carlo Sampling, and Uncertainty Estimators}
+\label{app:seeds}
+
+All canonical three-dimensional spatial fields are generated deterministically from master seed $20261225$. Per-case GPU photon-packet streams use independent deterministic seeds: Suite~1 ($18$ cases): $1000+i$ ($i=0,\dots,17$); Suite~2a ($6$ two-sided cases): $2000+2i$ (bottom) and $2001+2i$ (top); Suite~2b ($4$ clumpy GPU cases, indexed $6,\dots,9$ after the $6$ deterministic uniform $S_{192}$ cases): $2506+i$ ($i=0,\dots,3$, i.e., $2506$--$2509$); Suite~3 ($8$ cases): $3000+i$; Suite~4 ($4$ cases, $B \in \{2,4\}$ bands): $4000 + 10i + b$; Suite~5 ($12$ cases): $5000+i$; Suite~6 ($2$ geometries): $6000+2i$ (3D beam), $6001+2i$ (1D beam), and $6010+i$ (3D isotropic). Convergence checks use seeds $7000/7001$ and $7010/7011$ (Suite~2b $L$-doubling) and $8000+10k$/$8001+10k$ ($k=0,1,2$, Suite~5 RK4 $5\times$ step-size refinement from $d\ell = 0.05M$ to $0.01M$). Per-suite step ceilings are $1.5 \times 10^6$ for Woodcock delta-tracking in Suites~1, 2a, 3, 4, and~6, $2 \times 10^5$ for Suite~2b clumpy runs ($2.5 \times 10^5$ at $L=160$), and $2.4 \times 10^4$ RK4 steps for Suite~5 ($1.2 \times 10^5$ at $d\ell = 0.01M$), achieving $0$ unfinished photon packets across all $60/60$ cases and all convergence checks. GPU transport loops operate in single precision (\texttt{float32}), clamping uniform free-path variates below $10^{-7}$ and applying a polar-direction guard $|u_z| > 0.99999$ in local scattering rotations; uniform $S_{192}$ semi-infinite reference benchmarks in Suite~2b use finite slabs of optical depth $\tau = 80$ ($\omega_0 \le 0.99$, residual transmission $\le 3.72\times 10^{-7}$, attaining $3.71\times 10^{-7}$ at $\omega_0 = 0.99$) and $\tau = 250$ ($\omega_0 = 0.999$, residual transmission $1.54\times 10^{-7}$).
+
+Phase-function scattering cosines are sampled analytically: Henyey--Greenstein inversion $\cos\theta = (1+g^2-s^2)/(2g)$ with $s = (1-g^2)/(1-g+2gU)$ ($U \sim \mathrm{Unif}(0,1)$), and Cardano inversion for unpolarized Rayleigh scattering $p(\mu)=\frac{3}{4}(1+\mu^2)$ via $q = 4U-2$, $\cos\theta = (q+\sqrt{q^2+1})^{1/3} + (q-\sqrt{q^2+1})^{1/3}$. For Suites~1, 2b (clumpy), 3, 5, and~6, the standard error is the binomial $\sqrt{p(1-p)/N}$. For Suite~2a ($N_0 = N_L = 5\times 10^5$ per side), the exact multinomial plug-in standard error of the antisymmetric observable $1 - \bar R + \bar T = \frac{1}{2}[(\mathcal{A}_0 + 2T_0) + (\mathcal{A}_L + 2T_L)]$ is
+\begin{equation}
+  \mathrm{SE}_{\mathrm{antisym}} = \frac{1}{2}\sqrt{\frac{(p_{\mathcal{A},0}+4p_{T,0}) - (p_{\mathcal{A},0}+2p_{T,0})^2}{N_0} + \frac{(p_{\mathcal{A},L}+4p_{T,L}) - (p_{\mathcal{A},L}+2p_{T,L})^2}{N_L}}.
+\end{equation}
+For Suite~4, $T_{\mathrm{bol}} = \sum_{b=0}^{B-1} w_b T_b$ with $\mathrm{SE}_{\mathrm{bol}} = \sqrt{\sum_b (w_b \mathrm{SE}_b)^2}$.
+
+\subsection{Canonical Three-Dimensional Spatial Fields and Shell Profiles}
+\label{app:fields}
+
+\paragraph{Planar slabs (Suites~1, 2a, 2b, 4, 6).}
+The slab domain is the unit periodic cube $\Omega = [0,1)^2 \times [0,1]$ (aspect ratio $1:1:1$) discretized on a uniform $16^3$ Cartesian voxel grid ($i,j,k \in \{0,\dots,15\}$), tiled periodically in $(x,y)$ and scaled so $\langle\chi\rangle_\Omega = \bar\tau/L$:
+\begin{enumerate}
+  \item \emph{Kolmogorov turbulent lognormal (\texttt{field\_kolm}):} Draw uniform phases $\phi_{\mathbf{k}} \sim \mathrm{Unif}[0,1)$ on the $16^3$ discrete Fourier frequency grid with amplitude $|\mathbf{k}|^{-11/6}$ ($\mathbf{k} \neq 0$, zero DC), invert via 3D inverse FFT, standardize the real part $G$ to zero mean and unit variance, and set $\chi \propto \exp(1.4\,G)$ normalized to unit mean (realized layerwise harmonic ratio $\tau_H/\bar\tau = 0.146482$).
+  \item \emph{Uncorrelated voxel lognormal (\texttt{field\_ln}):} Independent $Z_{ijk} \sim \mathcal{N}(0,1)$, $\chi \propto \exp(1.5\,Z_{ijk})$, unit mean ($\tau_H/\bar\tau = 0.114666$).
+  \item \emph{$50\%$ open vacuum channels (\texttt{field\_swiss}):} $\chi = 2$ for $x \in [0, 1/2)$ ($i < 8$) and $\chi = 0$ for $x \in [1/2, 1)$ ($i \ge 8$), giving $\tau_H = \tau_{\mathrm{tr}}^{\mathrm{eff}} = 0$.
+  \item \emph{Staggered non-percolating vacuum voids (\texttt{field\_stag}):} Two open-octant vacuum voids with strictly disjoint interiors $V_1 = (0, 1/2)^3$ ($i,j,k < 8$) and $V_2 = (1/2, 1)^3$ ($i,j,k \ge 8$) whose closures touch only at four isolated periodic corners of zero $H^1$-capacity, with $\chi = 0$ on $V_1 \cup V_2$ ($25\%$ void volume) and $\chi = \frac{4}{3}\bar\tau$ on the connected solid complement $S = [0,1)^3 \setminus (\overline{V_1} \cup \overline{V_2})$ ($75\%$ solid volume; identical a.e.\ to the half-open voxel partition). Almost every horizontal slice $z \in (0,1) \setminus \{1/2\}$ intersects an open void ($\tau_H \equiv 0$), yet $V_1 \cup V_2$ does not percolate from $z=0$ to $z=1$.
+  \item \emph{Adversarial anti-porosity geometries:} Mid-plane dense island ($\chi_0 = 15.0$ on $[1/4,3/4)^2 \times [3/8,5/8)$, background $0.1$, unit mean, $\tau_H/\bar\tau = 0.1050$); $4 \times 4 \times 4$-block 3D checkerboard ($\chi_0 = 1.9$ if $\lfloor i/4\rfloor + \lfloor j/4\rfloor + \lfloor k/4\rfloor$ is even, else $0.1$, unit mean, $\tau_H/\bar\tau = 0.1900$).
+  \item \emph{Moderate-contrast Kolmogorov field (Suite~2b):} Same standardized Gaussian field $G$ as \texttt{field\_kolm} with $\chi \propto \exp(0.6\,G)$, unit mean (layer bounds $c_{\max} = \max_z \langle\chi\rangle_\perp = 1.31170$ and $c_{H,\min} = \min_z \langle\chi^{-1}\rangle_\perp^{-1} = 0.55984$), replicated periodically along $z$ with vertical period $z_{\mathrm{period}} = 1.0$ up to depth $L = 80$.
+  \item \emph{Heterogeneous absorbing slab (Suite~2a):} Opacity $3\,\texttt{field\_kolm}$ with $\omega_0(\mathbf{x}) = 0.50$ where $\texttt{field\_kolm} > 1.0$ and $\omega_0(\mathbf{x}) = 0.95$ otherwise ($\bar\tau_a = 1.1982$).
+  \item \emph{Oblique-beam negative controls (Suite~6, $\theta_0 = 75^\circ$, $\mu_0 = \cos 75^\circ$, $\phi_0 = 0$):} Narrow wall ($\chi = 4$ on $x \in [0,1/4)$, $\chi = 0$ elsewhere, $\bar\tau = 1$); lower cloud bank ($\chi = 20$ on $x \in [0,1/2), z \in [0,1/2)$, $\chi = 0$ elsewhere, $\bar\tau = 5$).
+\end{enumerate}
+
+\paragraph{Spherical and Schwarzschild shells (Suites~3 and~5).}
+Spherical shells $r \in [R_{\mathrm{in}}, R_{\mathrm{out}}]$ are discretized on a $16 \times 16 \times 32$ grid in $(r, \cos\theta, \phi)$ with shell-mean profile $\bar\chi(r) = \chi_0 (R_{\mathrm{in}}/r)^p$ modulated by a per-shell unit-mean angular factor $c(r,\theta,\phi)$ ($\langle c \rangle_{S^2}(r) \equiv 1$): smooth ($c \equiv 1$), lognormal ($\exp(1.5\,\mathcal{N}(0,1))$ normalized per radial bin), or $40\%$ Bernoulli vacuum voids ($U < 0.40 \Rightarrow c = 0$, normalized per radial bin, $\chi_H \equiv 0$). In Suite~3, $\chi_0$ is fixed from radial optical depth $\tau_r = \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} \bar\chi(r)\,dr$. In Suite~5 ($G = c = M = 1$, $R_{\mathrm{out}} = 15M$, $p = 2$), null geodesics are integrated in the static orthonormal tetrad via RK4 with step $d\ell = 0.05M$.
+
+\paragraph{Non-gray multi-band weights and multipliers (Suite~4).}
+Band optical depths satisfy $\bar\tau_b = \tau_P m_b / (\sum_j w_j m_j)$ so $\sum_b w_b \bar\tau_b = \tau_P$:
+(1)~2-band $10\times$ (\texttt{field\_kolm}, $\tau_P=5$): $w=(0.5,0.5)$, $m=(1,10)$, $\bar\tau=(0.9091, 9.0909)$, $\tau_{R,H}=0.24212$;
+(2)~2-band $50\times$ (\texttt{field\_kolm}, $\tau_P=10$): $w=(0.5,0.5)$, $m=(1,50)$, $\bar\tau=(0.3922, 19.6078)$, $\tau_{R,H}=0.11264$;
+(3)~4-band line-blanketed (\texttt{field\_kolm}, $\tau_P=8$): $w=(0.4,0.3,0.2,0.1)$, $m=(0.5,2,10,50)$, $\bar\tau=(0.5128, 2.0513, 10.2564, 51.2821)$, $\tau_{R,H}=0.15457$;
+(4)~4-band void (\texttt{field\_stag}, $\tau_P=8$): identical $(w_b, m_b, \bar\tau_b)$ with $\tau_{R,H} = 0$ exact.
+
+\subsection{Certified Continuum $H^1(\Omega)$ Octant Enclosure for Staggered Voids}
+\label{app:h1}
+
+For \texttt{field\_stag} ($\chi_{\mathrm{tr}} = \frac{4}{3}\bar\tau_{\mathrm{tr}}$ on the solid complement $S = [0,1)^3 \setminus (V_1 \cup V_2)$), define the Euclidean distances $d_1, d_2$ on $\mathbb{T}^2_{1,1} \times [0,1]$ to $\overline{V_1} = [0,\frac{1}{2}]^3$ and $\overline{V_2} = [\frac{1}{2},1]^3$ via
+\begin{equation*}
+  d_1(\mathbf{x}) = \sqrt{\delta_1(x)^2 + \delta_1(y)^2 + \zeta_1(z)^2}, \qquad
+  d_2(\mathbf{x}) = \sqrt{\delta_2(x)^2 + \delta_2(y)^2 + \zeta_2(z)^2},
+\end{equation*}
+where $\delta_1(s) := \max(0, \frac{1}{4} - |s - \frac{3}{4}|)$ and $\delta_2(s) := \max(0, \frac{1}{4} - |s - \frac{1}{4}|)$ are the periodic 1D distances on $[0,1)$ to $[0,\frac{1}{2}]$ and $[\frac{1}{2},1]$, and $\zeta_1(z) := \max(0, z - \frac{1}{2})$, $\zeta_2(z) := \max(0, \frac{1}{2} - z)$ on $[0,1]$. Define the piecewise-smooth periodic potential $u(\mathbf{x}) := d_2(\mathbf{x})/(d_1(\mathbf{x}) + d_2(\mathbf{x}))$, which is continuous away from the four isolated contact corners $\mathbf{x}_c \in \{0,\frac{1}{2}\}^2 \times \{\frac{1}{2}\}$ and satisfies $u \equiv 1$ on $V_1$, $u \equiv 0$ on $V_2$, and $\nabla u \equiv 0$ on $V_1 \cup V_2$. Because $\delta_1\delta_2 \equiv 0$ and $\zeta_1\zeta_2 \equiv 0$, every coordinate enters at most one of $d_1, d_2$ at a.e.\ $\mathbf{x} \in S$, giving $\nabla d_1 \cdot \nabla d_2 = 0$ and $|\nabla d_1| = |\nabla d_2| = 1$ a.e.\ on $S$, hence
+\begin{equation*}
+  |\nabla u|^2 = \frac{|d_1\nabla d_2 - d_2\nabla d_1|^2}{(d_1 + d_2)^4} = \frac{d_1^2 + d_2^2}{(d_1 + d_2)^4} \qquad \text{a.e.\ on } S.
+\end{equation*}
+The denominator $d_1 + d_2$ vanishes only at the four isolated contact corners $\mathbf{x}_c$, near each of which $d_1^2 + d_2^2 = |\mathbf{x} - \mathbf{x}_c|^2 =: r^2$, so $d_1 + d_2 \ge r$ and $|\nabla u|^2 \le r^{-2} \in L^1_{\mathrm{loc}}(\mathbb{R}^3)$ (with $0 \le u \le 1$ and $\operatorname{Area}(\partial B_\epsilon) = 4\pi\epsilon^2 \to 0$, producing zero distributional corner singularity). Hence $u \in H^1_{\mathrm{per}}(\Omega)$ with finite energy $E := \int_S |\nabla u|^2\,d^3x < \infty$. Substituting the affine Robin-type trial $\tilde\psi = \alpha + \beta(u - \frac{1}{2})$ into Lemma~\ref{lem:void-safe-pd}(3) and optimizing $(\alpha, \beta)$ analytically yields the exact continuum ceiling
+\begin{equation}
+  T_{\mathrm{3D}} \;\le\; U_{H^1}(\bar\tau_{\mathrm{tr}}) := 1 - \frac{m^2}{q + E/\bar\tau_{\mathrm{tr}}},
+\end{equation}
+where $m := \int_{[0,1)^2} (2u|_{z=0} - 1)\,dx\,dy$ and $q := \int_{[0,1)^2} (2u|_{z=0} - 1)^2\,dx\,dy$. Reducing the six solid octants by symmetry (integrating along one coordinate analytically, since $f(v, s) := (v^2 + s^2)/(v + s)^4$ satisfies $\partial_v f = -2(v^2 - v s + 2 s^2)/(v + s)^5 < 0$ and $\partial_s f < 0$ strictly for all $(v, s) \in [0, \infty)^2 \setminus \{(0, 0)\}$, so every reduced one-dimensional integrand and two-dimensional box integrand is strictly monotone in each argument) and evaluating the $N = 8192$ monotone Riemann upper/lower sums in rigorous directed-rounding interval arithmetic (25-digit working precision, independently cross-checked inside a two-dimensional monotone box enclosure at $M = 128$ for all three of $E, m, q$) yields
+\begin{equation}
+  E \in [5.5241227,\, 5.5245495], \qquad
+  m \in [0.6821389,\, 0.6821467], \qquad
+  q \in [0.5274351,\, 0.5274388],
+\end{equation}
+establishing the interval-certified outward-rounded continuum ceilings $U_{H^1}(5.0) \le 0.714943$ ($\le 0.7150$), $U_{H^1}(0.75) \le 0.941052$ ($\le 0.9411$), $U_{H^1}(15.0) \le 0.480528$ ($\le 0.4806$), and the interval-certified band-weighted Suite~4 ceiling $\sum_b w_b U_{H^1}(\bar\tau_b) \le 0.779634$ ($\le 0.7797$). Moreover, setting $w := 1 - u$ and defining the continuous-across-$z=\frac{1}{2}$ vertical ramp $v(x,y,z) := 2z\,w(x,y,z)$ for $z \le \frac{1}{2}$ and $v(x,y,z) := 1 - 2(1-z)(1 - w(x,y,z))$ for $z \ge \frac{1}{2}$ yields a strictly admissible Dirichlet potential $v \in \mathcal{U}(\chi_{\mathrm{tr}})$ ($v|_{z=0} = 0$, $v|_{z=1} = 1$, $v \equiv 0$ on $V_1$, $v \equiv 1$ on $V_2$). Integrating the vertical cross terms explicitly gives $\int_S |\nabla v|^2\,d^3x \le E + 2\int_{[0,1)^2}[w(\cdot,\frac{1}{2})^2 + (1-w(\cdot,\frac{1}{2}))^2]\,dx\,dy \le E + 2$, proving directly for Theorem~\ref{thm:slab-3d}(3) that $\mathcal{U}(\chi_{\mathrm{tr}}) \neq \emptyset$ and $\tau_{\mathrm{tr}}^{\mathrm{eff}} \ge \frac{4\bar\tau_{\mathrm{tr}}}{3(E + 2)}$ ($> 0.8859, 0.1328, 2.6579$ at $\bar\tau_{\mathrm{tr}} = 5, 0.75, 15$).
+
+\subsection{Numerical Convergence Verification}
+\label{app:conv}
+
+Tables~\ref{tab:conv-sn}--\ref{tab:conv-mc} document angular-order convergence of the one-dimensional discrete-ordinates solver ($S_{96}$ vs.\ $S_{192}$ vs.\ $S_{256}$ on six representative $(\tau, g)$ pairs), slab-depth convergence on two of the four Suite~2b clumpy half-space configurations ($L = 80$ vs.\ $L = 160$, zero observed leaked packets out of $2.5\times 10^5$), and RK4 step-size convergence on three of the twelve Suite~5 Schwarzschild null-geodesic configurations ($d\ell = 0.05M$ vs.\ $d\ell = 0.01M$). At $\omega_0 = 0.99$, the independent-seed $L=80$ convergence run ($0.78665 \pm 0.00082$, $N=2.5\times 10^5$) differs by $2.5\sigma$ from the Table~\ref{tab:suite2} main run ($0.78918 \pm 0.00058$, $N=5\times 10^5$), whereas the deeper $L=160$ run ($0.78812 \pm 0.00082$, $0$ observed leaked packets) sits within $1.1\sigma$ of the main run, consistent with normal Monte Carlo seed scatter.
+
+\begin{table}[h]
+  \centering
+  \caption{One-dimensional double-Gauss adding--doubling angular convergence on six representative $(\tau, g)$ pairs ($N$ angles per hemisphere; Legendre truncations $\ell_{\max} \le 95$ for $S_{96}$, which exhibits minor negative truncated-HG lobes at $g=0.95$, vs.\ $\ell_{\max} \le 190$ for $S_{192}$, which is strictly positive on $[-1, 1]$, and $\ell_{\max} \le 240$ for $S_{256}$; cross-platform BLAS rounding sensitivity is $\sim 10^{-10}$).}
+  \label{tab:conv-sn}
+  \footnotesize
+  \begin{tabular}{cccccc}
+    \toprule
+    $\tau$ & $g$ & $T_{\mathrm{1D}}$ ($S_{96}$) & $T_{\mathrm{1D}}$ ($S_{192}$) & $T_{\mathrm{1D}}$ ($S_{256}$) & $|T_{S_{192}} - T_{S_{256}}|$ \\
+    \midrule
+    $0.01$ & $0.00$ & $0.990274573$ & $0.990274583$ & $0.990274583$ & $3.11\times 10^{-11}$ \\
+    $0.10$ & $0.95$ & $0.991255648$ & $0.991255651$ & $0.991255651$ & $4.26\times 10^{-12}$ \\
+    $1.00$ & $0.95$ & $0.940532341$ & $0.940532342$ & $0.940532342$ & $7.27\times 10^{-13}$ \\
+    $5.00$ & $0.85$ & $0.613281573$ & $0.613281573$ & $0.613281573$ & $1.93\times 10^{-12}$ \\
+    $5.00$ & $0.95$ & $0.804642150$ & $0.804642151$ & $0.804642151$ & $1.24\times 10^{-11}$ \\
+    $10.0$ & $0.95$ & $0.693967183$ & $0.693967184$ & $0.693967184$ & $2.30\times 10^{-11}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Representative Monte Carlo convergence checks ($N = 2.5\times 10^5$ packets per run, $0$ unfinished): two of the four Suite~2b clumpy half-space configurations ($L = 80$ vs.\ $160$, $z_{\mathrm{period}}=1$, $0$ observed leaked packets) and three of the twelve Suite~5 Schwarzschild configurations ($d\ell = 0.05M$ vs.\ $0.01M$, $R_{\mathrm{out}} = 15M$).}
+  \label{tab:conv-mc}
+  \scriptsize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    Convergence Test Case & Baseline ($L{=}80$ / $d\ell{=}0.05M$) & Refined ($L{=}160$ / $d\ell{=}0.01M$) & $|\Delta|$ & $|\Delta|/\mathrm{SE}$ \\
+    \midrule
+    S2b: Clumpy $\omega_0{=}0.99, g{=}0$ & $0.78665 \pm 0.00082$ & $0.78812 \pm 0.00082$ & $0.00147$ & $1.27\sigma$ \\
+    S2b: Clumpy $\omega_0{=}0.95, g{=}0.70$ & $0.39500 \pm 0.00098$ & $0.39598 \pm 0.00098$ & $0.00098$ & $0.71\sigma$ \\
+    S5: $R_{\mathrm{in}}{=}2.1M$, vacuum & $0.29137 \pm 0.00091$ & $0.29088 \pm 0.00091$ & $0.00049$ & $0.38\sigma$ \\
+    S5: $R_{\mathrm{in}}{=}2.4M$, vacuum & $0.78174 \pm 0.00083$ & $0.78115 \pm 0.00083$ & $0.00059$ & $0.51\sigma$ \\
+    S5: $R_{\mathrm{in}}{=}2.4M, \chi_0 M{=}0.30$ & $0.54910 \pm 0.00100$ & $0.54964 \pm 0.00100$ & $0.00054$ & $0.38\sigma$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{Vladimirov1961}
+V.~S.~Vladimirov, ``Mathematical problems in the one-velocity theory of particle transport,'' Trudy Mat.\ Inst.\ Steklov \textbf{61}, 3--158 (1961) [English transl., AECL-1661, Atomic Energy of Canada Ltd., 1963].
+
+\bibitem{Davis1966}
+J.~A.~Davis, ``Variational vacuum boundary conditions for a $P_N$ approximation,'' Nucl.\ Sci.\ Eng.\ \textbf{25}, 189--197 (1966), doi:\href{https://doi.org/10.13182/nse66-a17736}{10.13182/nse66-a17736}
+
+\bibitem{Davis1968}
+J.~A.~Davis, ``Transport Error Bounds Via $P_N$ Approximations,'' Nucl.\ Sci.\ Eng.\ \textbf{31}, 127--146 (1968), doi:\href{https://doi.org/10.13182/nse68-a18015}{10.13182/nse68-a18015}
+
+\bibitem{Pomraning1973}
+G.~C.~Pomraning, \textit{The Equations of Radiation Hydrodynamics} (Pergamon Press, Oxford, 1973).
+
+\bibitem{Ackroyd1997}
+R.~T.~Ackroyd, \textit{Finite Element Methods for Particle Transport: Applications to Reactor and Radiation Physics} (Research Studies Press / Wiley, Taunton, 1997).
+
+\bibitem{EggerSchlottbom2012}
+H.~Egger and M.~Schlottbom, ``A mixed variational framework for the radiative transfer equation,'' Math.\ Models Methods Appl.\ Sci.\ \textbf{22}, 1150014 (2012), doi:\href{https://doi.org/10.1142/s021820251150014x}{10.1142/s021820251150014x}
+
+\bibitem{Hammer2019}
+H.~R.~Hammer, J.~E.~Morel, and Y.~Wang, ``A Weighted Least-Squares Transport Equation Compatible with Source Iteration and Voids,'' Nucl.\ Sci.\ Eng.\ \textbf{193}, 388--403 (2019), doi:\href{https://doi.org/10.1080/00295639.2018.1525977}{10.1080/00295639.2018.1525977}
+
+\bibitem{Chandrasekhar1950}
+S.~Chandrasekhar, \textit{Radiative Transfer} (Oxford University Press, Oxford, 1950).
+
+\bibitem{Cahalan1994}
+R.~F.~Cahalan, W.~Ridgway, W.~J.~Wiscombe, T.~L.~Bell, and J.~B.~Snider, ``The Albedo of Fractal Stratocumulus Clouds,'' J.\ Atmos.\ Sci.\ \textbf{51}, 2434--2455 (1994), doi:\href{https://doi.org/10.1175/1520-0469(1994)051<2434:taofsc>2.0.co;2}{10.1175/1520-0469(1994)051$<$2434:taofsc$>$2.0.co;2}
+
+\bibitem{Barker1996}
+H.~W.~Barker, ``A parameterization for computing grid-averaged solar fluxes for inhomogeneous marine boundary layer clouds. Part I: Methodology and homogeneous biases,'' J.\ Atmos.\ Sci.\ \textbf{53}, 2289--2303 (1996), doi:\href{https://doi.org/10.1175/1520-0469(1996)053<2289:apfcga>2.0.co;2}{10.1175/1520-0469(1996)053$<$2289:apfcga$>$2.0.co;2}
+
+\bibitem{Cairns2000}
+B.~Cairns, A.~A.~Lacis, and B.~E.~Carlson, ``Absorption within inhomogeneous clouds and its parameterization in general circulation models,'' J.\ Atmos.\ Sci.\ \textbf{57}, 700--714 (2000), doi:\href{https://doi.org/10.1175/1520-0469(2000)057<0700:awicai>2.0.co;2}{10.1175/1520-0469(2000)057$<$0700:awicai$>$2.0.co;2}
+
+\bibitem{Pomraning1991}
+G.~C.~Pomraning, \textit{Linear Kinetic Theory and Particle Transport in Stochastic Mixtures} (World Scientific, Singapore, 1991).
+
+\bibitem{Shaviv1998}
+N.~J.~Shaviv, ``The Eddington luminosity limit for multiphased media,'' Astrophys.\ J.\ \textbf{494}, L193--L197 (1998), doi:\href{https://doi.org/10.1086/311182}{10.1086/311182}
+
+\bibitem{Shaviv2000}
+N.~J.~Shaviv, ``The porous atmosphere of $\eta$ Carinae,'' Astrophys.\ J.\ \textbf{532}, L137--L140 (2000), doi:\href{https://doi.org/10.1086/312585}{10.1086/312585}
+
+\bibitem{Owocki2004}
+S.~P.~Owocki, K.~G.~Gayley, and N.~J.~Shaviv, ``A porosity-length formalism for photon-tiring-limited mass loss from stars above the Eddington limit,'' Astrophys.\ J.\ \textbf{616}, 525--541 (2004), doi:\href{https://doi.org/10.1086/424910}{10.1086/424910}
+
+\bibitem{DotanShaviv2011}
+C.~Dotan and N.~J.~Shaviv, ``Super-Eddington slim accretion discs with winds,'' Mon.\ Not.\ R.\ Astron.\ Soc.\ \textbf{413}, 1623--1632 (2011), doi:\href{https://doi.org/10.1111/j.1365-2966.2011.18235.x}{10.1111/j.1365-2966.2011.18235.x}
+
+\bibitem{BardsleyDubi1981}
+J.~N.~Bardsley and A.~Dubi, ``The Average Transport Path Length in Scattering Media,'' SIAM J.\ Appl.\ Math.\ \textbf{40}, 71--77 (1981), doi:\href{https://doi.org/10.1137/0140005}{10.1137/0140005}
+
+\bibitem{Savo2017}
+R.~Savo, R.~Pierrat, U.~Najar, R.~Carminati, S.~Rotter, and S.~Gigan, ``Observation of mean path length invariance in light-scattering media,'' Science \textbf{358}, 765--768 (2017), doi:\href{https://doi.org/10.1126/science.aan4054}{10.1126/science.aan4054}
+
+\bibitem{Lindquist1966}
+R.~W.~Lindquist, ``Relativistic transport theory,'' Ann.\ Phys.\ (N.Y.) \textbf{37}, 487--518 (1966), doi:\href{https://doi.org/10.1016/0003-4916(66)90207-7}{10.1016/0003-4916(66)90207-7}
+
+\bibitem{Thorne1981}
+K.~S.~Thorne, ``Relativistic radiative transfer: moment formalisms,'' Mon.\ Not.\ R.\ Astron.\ Soc.\ \textbf{194}, 439--473 (1981), doi:\href{https://doi.org/10.1093/mnras/194.2.439}{10.1093/mnras/194.2.439}
+
+\bibitem{Shibata2011}
+M.~Shibata, K.~Kiuchi, Y.-i.~Sekiguchi, and Y.~Suwa, ``Truncated Moment Formalism for Radiation Hydrodynamics in Numerical Relativity,'' Prog.\ Theor.\ Phys.\ \textbf{125}, 1255--1287 (2011), doi:\href{https://doi.org/10.1143/ptp.125.1255}{10.1143/ptp.125.1255}
+
+\bibitem{Cardall2013}
+C.~Y.~Cardall, E.~Endeve, and A.~Mezzacappa, ``Conservative $3+1$ general relativistic variable Eddington tensor radiation transport equations,'' Phys.\ Rev.\ D \textbf{87}, 103004 (2013), doi:\href{https://doi.org/10.1103/physrevd.87.103004}{10.1103/physrevd.87.103004}
+
+\bibitem{Synge1966}
+J.~L.~Synge, ``The escape of photons from gravitationally intense stars,'' Mon.\ Not.\ R.\ Astron.\ Soc.\ \textbf{131}, 463--466 (1966), doi:\href{https://doi.org/10.1093/mnras/131.3.463}{10.1093/mnras/131.3.463}
+
+\bibitem{VarnaiMarshak2002}
+T.~V\'arnai and A.~Marshak, ``Observations of three-dimensional radiative effects that influence MODIS cloud optical thickness retrievals,'' J.\ Atmos.\ Sci.\ \textbf{59}, 1607--1618 (2002), doi:\href{https://doi.org/10.1175/1520-0469(2002)059<1607:ootdre>2.0.co;2}{10.1175/1520-0469(2002)059$<$1607:ootdre$>$2.0.co;2}
+
+\bibitem{Limaye2018Venus}
+S.~S.~Limaye, D.~Grassi, A.~Mahieux, A.~Migliorini, S.~Tellmann, and D.~Titov, ``Venus Atmospheric Thermal Structure and Radiative Balance,'' Space Sci.\ Rev.\ \textbf{214}, 102 (2018), doi:\href{https://doi.org/10.1007/s11214-018-0525-2}{10.1007/s11214-018-0525-2}
+
+\bibitem{Haus2016Venus}
+R.~Haus, D.~Kappel, S.~Tellmann, G.~Arnold, G.~Piccioni, P.~Drossart, and B.~H\"ausler, ``Radiative energy balance of Venus based on improved models of the middle and lower atmosphere,'' Icarus \textbf{272}, 178--205 (2016), doi:\href{https://doi.org/10.1016/j.icarus.2016.02.048}{10.1016/j.icarus.2016.02.048}
+
+\bibitem{Li2018Jupiter}
+L.~Li et al., ``Less absorbed solar energy and more internal heat for Jupiter,'' Nat.\ Commun.\ \textbf{9}, 3709 (2018), doi:\href{https://doi.org/10.1038/s41467-018-06107-2}{10.1038/s41467-018-06107-2}
+
+\bibitem{Wang2024Saturn}
+X.~Wang et al., ``Cassini spacecraft reveals global energy imbalance of Saturn,'' Nat.\ Commun.\ \textbf{15}, 5045 (2024), doi:\href{https://doi.org/10.1038/s41467-024-48969-9}{10.1038/s41467-024-48969-9}
+
+\bibitem{Loeb2018CERES}
+N.~G.~Loeb et al., ``Clouds and the Earth's Radiant Energy System (CERES) Energy Balanced and Filled (EBAF) Top-of-Atmosphere (TOA) Edition-4.0 Data Product,'' J.\ Clim.\ \textbf{31}, 895--918 (2018), doi:\href{https://doi.org/10.1175/jcli-d-17-0208.1}{10.1175/jcli-d-17-0208.1}
+
+\bibitem{Li2011Titan}
+L.~Li et al., ``The global energy balance of Titan,'' Geophys.\ Res.\ Lett.\ \textbf{38}, L23201 (2011), doi:\href{https://doi.org/10.1029/2011gl050053}{10.1029/2011gl050053}
+
+\bibitem{Hoyer2023LTT9779b}
+S.~Hoyer et al., ``The extremely high albedo of LTT 9779 b revealed by CHEOPS,'' Astron.\ Astrophys.\ \textbf{675}, A81 (2023), doi:\href{https://doi.org/10.1051/0004-6361/202346117}{10.1051/0004-6361/202346117}
+
+\bibitem{Krenn2023HD189733b}
+A.~F.~Krenn et al., ``The geometric albedo of the hot Jupiter HD 189733b measured with CHEOPS,'' Astron.\ Astrophys.\ \textbf{672}, A24 (2023), doi:\href{https://doi.org/10.1051/0004-6361/202245016}{10.1051/0004-6361/202245016}
+
+\bibitem{Bell2017WASP12b}
+T.~J.~Bell et al., ``The very low albedo of WASP-12b from spectral eclipse observations with Hubble,'' Astrophys.\ J.\ Lett.\ \textbf{847}, L2 (2017), doi:\href{https://doi.org/10.3847/2041-8213/aa876c}{10.3847/2041-8213/aa876c}
+
+\bibitem{Bachetti2014M82X2}
+M.~Bachetti et al., ``An ultraluminous X-ray source powered by an accreting neutron star,'' Nature \textbf{514}, 202--204 (2014), doi:\href{https://doi.org/10.1038/nature13791}{10.1038/nature13791}
+
+\bibitem{WittGordon2000}
+A.~N.~Witt and K.~D.~Gordon, ``Multiple scattering in clumpy media. II. Galactic environments,'' Astrophys.\ J.\ \textbf{528}, 799--816 (2000), doi:\href{https://doi.org/10.1086/308197}{10.1086/308197}
+
+\bibitem{Miller2021NICER}
+M.~C.~Miller et al., ``The Radius of PSR J0740+6620 from NICER and XMM-Newton Data,'' Astrophys.\ J.\ Lett.\ \textbf{918}, L28 (2021), doi:\href{https://doi.org/10.3847/2041-8213/ac089b}{10.3847/2041-8213/ac089b}
+
+\bibitem{Li2010Saturn}
+L.~Li et al., ``Saturn's emitted power,'' J.\ Geophys.\ Res.\ \textbf{115}, E11002 (2010), doi:\href{https://doi.org/10.1029/2010je003631}{10.1029/2010je003631}
+
+\end{thebibliography}
+
+\end{document}
